@@ -110,7 +110,7 @@ html[data-theme="dark"] .icon-moon,html:not([data-theme="dark"]) .icon-sun{displ
 .fan li{position:relative;flex:0 0 var(--card-w);margin-inline:6px;scroll-snap-align:center;view-timeline:--card inline;view-timeline-inset:calc(50% - var(--card-w) * 1.5)}
 .fan li:first-child{margin-left:0}
 .fan li:last-child{margin-right:0}
-.card{position:relative;display:flex;flex-direction:column;aspect-ratio:1 / 1.38;padding:22px 22px 0;overflow:hidden;background:var(--t-bg);color:var(--t-ink);border-radius:36px;corner-shape:superellipse(1.4);box-shadow:0 1px 2px rgb(18 26 30 / .12),0 28px 48px -22px rgb(18 26 30 / .45);transform-origin:50% 120%}
+.card{position:relative;display:flex;flex-direction:column;aspect-ratio:1 / 1.38;padding:22px 22px 0;overflow:hidden;background:var(--t-bg);color:var(--t-ink);border-radius:36px;corner-shape:superellipse(1.4);box-shadow:0 1px 2px rgb(18 26 30 / .12),0 28px 48px -22px rgb(18 26 30 / .45);transform-origin:50% 120%;transition:box-shadow .3s}
 html[data-theme="dark"] .card{box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1),0 28px 48px -22px #000}
 .card:focus-visible{outline-offset:5px}
 .card .name{width:fit-content;margin-top:16px;font-size:25px;line-height:1.2;font-weight:600;letter-spacing:-.03em}
@@ -137,7 +137,7 @@ html[data-theme="dark"] .card{box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1),0
 :root{--card-w:clamp(230px,22vw,292px)}
 .fan{--n:4;justify-content:center;padding:56px 0 76px;overflow:visible}
 .fan li,.fan li:first-child,.fan li:last-child{--k:calc(var(--i) - (var(--n) - 1) / 2);margin-inline:-14px}
-.fan .card{rotate:calc(var(--k) * 5deg);translate:var(--push,0px) calc(var(--k) * var(--k) * 11px);transition:rotate .55s var(--spring),translate .55s var(--spring),scale .55s var(--spring)}
+.fan .card{rotate:calc(var(--k) * 5deg);translate:var(--push,0px) calc(var(--k) * var(--k) * 11px);transition:rotate .55s var(--spring),translate .55s var(--spring),scale .55s var(--spring),box-shadow .3s}
 .fan li:is(:hover,:has(:focus-visible)){z-index:5}
 .fan li:is(:hover,:has(:focus-visible)) .card{rotate:calc(var(--k) * 1deg);translate:0 -20px;scale:1.03}
 .fan li:has(~ li:is(:hover,:has(:focus-visible))){--push:-16px}
@@ -288,7 +288,13 @@ html[data-wave]::view-transition-group(root){background:var(--wave-color)}
 /* アイコンと名前は、広がるカードより上に出す */
 ::view-transition-group(shelf-icon),::view-transition-group(shelf-name){z-index:1;animation-duration:.62s;animation-timing-function:var(--settle)}
 ::view-transition-group(shelf-panel){animation-duration:.62s;animation-timing-function:var(--settle)}
-::view-transition-old(shelf-panel),::view-transition-new(shelf-panel){width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+::view-transition-old(shelf-panel),::view-transition-new(shelf-panel){width:100%;height:100%;overflow:clip;border-radius:38px;object-fit:cover;object-position:50% 100%;mix-blend-mode:normal}
+/* 影があると、撮った絵が影の分だけ小さくなるので、つないで動かすあいだは消す */
+html[data-wave] .card[style*="view-transition-name"]{box-shadow:none;transition:none}
+/* 広がる途中で透けないように、前の絵は下に残し、新しい絵をその上に出す */
+::view-transition-old(shelf-panel){animation:none}
+::view-transition-new(shelf-panel){animation:panelIn .24s ease-out backwards}
+@keyframes panelIn{from{opacity:0}}
 ::view-transition-old(shelf-name),::view-transition-new(shelf-name){width:auto;height:100%}
 ::view-transition-old(shelf-icon),::view-transition-new(shelf-icon){height:100%}
 @media(prefers-reduced-motion:reduce){
