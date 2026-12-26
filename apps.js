@@ -1,4 +1,4 @@
-// ZERO — 配布アプリ（/apps/）と、F Launcher（/f-launcher/）・DroidHub（/droidhub/）のページの動き
+// ZERO — 配布アプリ（/ZeroIchiba-Appshelf/）と、F Launcher（/f-launcher/）・DroidHub（/droidhub/）のページの動き
 //  - ホーム画面の見本（F Launcher）: 壁紙・テーマ（アイコンも）・セカンドスペースのテンプレート・アイコンの配置が、
 //    それぞれ別々の間隔で、自動でランダムに切り替わる
 //      壁紙: 図形が形・色・向きを変えながら次の壁紙になる（CSS）
