@@ -48,145 +48,251 @@ async function expectNoHorizontalOverflow(page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 }
 
-/* ===== 配布アプリ（/ZeroIchiba-Appshelf/）と F Launcher のページ（/f-launcher/） ===== */
-test('the right menu opens the app list, which lists F Launcher by its icon and name', async ({page}) => {
+/* ===== Appshelf（/ZeroIchiba-Appshelf/）: 店先と、アプリごとのページ ===== */
+const SHELF = '/ZeroIchiba-Appshelf/';
+const WORLDS = {
+  'f-launcher': {name: 'F Launcher', color: 'rgb(0, 0, 0)', facts: ['Android 4.4〜17', '無料', '未公開'], site: '/f-launcher/'},
+  droidhub: {name: 'DroidHub', color: 'rgb(15, 21, 19)', facts: ['Windows', '無料', '未公開'], site: '/droidhub/'},
+  soniva: {name: 'Soniva', color: 'rgb(242, 112, 79)', facts: ['Android', '未定', '未公開']},
+  mversexr: {name: 'MverseXR', color: 'rgb(28, 54, 232)', facts: ['Windows 11', '無料', '未公開']},
+};
+const surface = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+// 波が終わって、次の操作ができるまで待つ
+const settled = (page) => expect(page.locator('html')).not.toHaveAttribute('data-wave', /.+/);
+
+test('the right menu opens the store, which shows all four apps as cards and as a list', async ({page}) => {
   await mockNetwork(page);
   await ready(page, '/v/');
   await page.locator('#rightTab').click();
   await page.locator('#rightSheet a[href="/ZeroIchiba-Appshelf/"]').click();
   await expect(page).toHaveURL(/\/ZeroIchiba-Appshelf\/$/);
-  await expect(page.locator('#siteLoader')).toHaveCount(0);
-  await expect(page.locator('h1')).toHaveText('配布アプリ');
-  // リストの行は、アイコンと名前だけ。くわしい情報は閉じている
-  const card = page.locator('#fLauncherCard');
-  await expect(card).toHaveJSProperty('tagName', 'BUTTON');
-  await expect(card).toHaveAttribute('aria-expanded', 'false');
-  // ストアのように、アイコン・名前・ひとこと・種類と、右に「詳細」のボタン
-  await expect(card.locator('.app-name')).toHaveText('F Launcher');
-  await expect(card.locator('.app-sub')).toHaveText('自分らしく整える、穏やかなホーム画面');
-  await expect(card.locator('.app-meta')).toHaveText('Android・ホームアプリ');
-  await expect(card.locator('.app-get')).toHaveText('詳細');
-  await expect(card.locator('.app-icon')).toBeVisible();
-  await expect(page.locator('#fLauncherDetail')).toBeHidden();
-  expect(await page.locator('html').getAttribute('data-world')).toBeNull();
+  await expect(page.locator('h1:visible')).toHaveText('Appshelf');
+  const names = Object.values(WORLDS).map((app) => app.name);
+  await expect(page.locator('.fan .name')).toHaveText(names);
+  await expect(page.locator('.all .name')).toHaveText(names);
+  await expect(page.locator('.app:visible')).toHaveCount(0);
+  // 見本の中には文字を使わない
+  expect(await page.locator('[data-demo]').evaluateAll((demos) => demos.map((demo) => demo.textContent.trim()).join(''))).toBe('');
   expect(await audit(page)).toEqual([]);
 });
 
-test('choosing F Launcher opens its details below and turns the app list into its calm M3E world of floating shapes', async ({page}) => {
+for (const [id, app] of Object.entries(WORLDS)) {
+  test(`opening ${app.name} turns the whole page into its own theme, and going back restores the store`, async ({page}) => {
+    await mockNetwork(page);
+    await ready(page, SHELF);
+    const html = page.locator('html');
+    const card = page.locator(`.card[href="#${id}"]`);
+    const view = page.locator(`#${id}`);
+    const store = await surface(page);
+    await card.click();
+    // 上から波が通り、そのアプリの色に置きかわる
+    await expect(html).toHaveAttribute('data-wave', 'down');
+    await expect(html).toHaveAttribute('data-app', id);
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect(page).toHaveTitle(`${app.name} — Appshelf`);
+    await settled(page);
+    expect(await surface(page)).toBe(app.color);
+    await expect(page.locator('#store')).toBeHidden();
+    await expect(page.locator('.app:visible')).toHaveCount(1);
+    await expect(view.locator('h1')).toHaveText(app.name);
+    await expect(view.locator('h1')).toBeFocused();
+    await expect(view.locator('.facts dt')).toHaveText(['対応OS', '価格', 'バージョン']);
+    await expect(view.locator('.facts dd')).toHaveText(app.facts);
+    // まだ配布していないので、ダウンロードは押せない
+    await expect(view.getByRole('button', {name: 'ダウンロードは準備中'})).toBeDisabled();
+    if (app.site) await expect(view.getByRole('link', {name: 'くわしいページ'})).toHaveAttribute('href', app.site);
+    else await expect(view.locator('[data-site]')).toHaveCount(0);
+    // 見本は、カードからこのページへ移っている
+    await expect(view.locator('.panel [data-demo]')).toBeVisible();
+    await expect(card.locator('[data-demo]')).toHaveCount(0);
+    await expect(view.locator('.others .name')).toHaveCount(3);
+    await expectNoHorizontalOverflow(page);
+    expect(await audit(page)).toEqual([]);
+
+    // Esc で閉じると、店先の色と、押したカードへ戻る
+    await page.keyboard.press('Escape');
+    await expect(html).toHaveAttribute('data-wave', 'up');
+    await settled(page);
+    await expect(page.locator('#store')).toBeVisible();
+    await expect(view).toBeHidden();
+    await expect(card).toBeFocused();
+    await expect(card.locator('[data-demo]')).toBeVisible();
+    expect(await surface(page)).toBe(store);
+    await expect(page).toHaveURL(/\/ZeroIchiba-Appshelf\/$/);
+    await expect(page).toHaveTitle('Appshelf — ぜろくんのアプリ');
+  });
+}
+
+test('the browser history follows the apps, and the store comes back at the same scroll position', async ({page}) => {
+  await page.setViewportSize({width: 1440, height: 600});
   await mockNetwork(page);
-  await ready(page, '/ZeroIchiba-Appshelf/');
+  await ready(page, SHELF);
   const html = page.locator('html');
-  const world = page.locator('#flWorld');
-  const card = page.locator('#fLauncherCard');
-  const detail = page.locator('#fLauncherDetail');
-  const preview = page.locator('#appPreview');
-  const surface = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  // 選んでも、選んだ行より上の部品の位置と大きさは変わらない（行は下へのびる）
-  const boxes = () => page.evaluate(() => ['.apps-hero', '.page-title', '.page-lead', '.page-actions .btn', '.card-title', '#fLauncherCard'].map((selector) => {
-    const rect = document.querySelector(selector).getBoundingClientRect();
-    return [selector, Math.round(rect.x), Math.round(rect.y), Math.round(rect.width), Math.round(rect.height)];
-  }));
-  // 書体と太さ（世界に入っても、いつものまま）
-  const TYPE = ['.page-title', '.page-lead', '.card-title', '.card-sub', '#fLauncherCard .app-name', '#fLauncherCard .app-sub', '#fLauncherCard .app-meta'];
-  const type = () => page.evaluate((selectors) => selectors.map((selector) => { const style = getComputedStyle(document.querySelector(selector)); return `${selector}: ${style.fontFamily} ${style.fontWeight}`; }), TYPE);
-  const typeBefore = await type();
-  const before = await surface();
-  const layout = await boxes();
-  const closedHeight = (await page.locator('#fLauncherItem').boundingBox()).height;
-  await expect(world).toBeHidden();
-
-  // カーソルを乗せただけでは変わらない（押すと選ぶ）
-  const box = await card.boundingBox();
-  await page.mouse.move(box.x + 140, box.y + box.height / 2);
-  await page.waitForTimeout(250);
-  await expect(html).not.toHaveAttribute('data-world', /.+/);
-
-  await page.mouse.click(box.x + 140, box.y + box.height / 2);
-  // 上から波が押し寄せて、波が通ったところから F Launcher のテーマに置きかわる（View Transitions）
-  await expect(html).toHaveClass(/fl-wave/);
-  await expect(card).toHaveAttribute('aria-expanded', 'true');
-  await expect(html).toHaveAttribute('data-world', 'f');
-  await expect(world).toBeVisible();
-  await expect(html).not.toHaveClass(/fl-wave/);
-  // 行が下へのびて、情報（対応OS・価格・バージョン）・見本・説明と、F Launcher のページを開くボタンが出る
-  await expect(detail).toBeVisible();
-  await expect.poll(async () => (await page.locator('#fLauncherItem').boundingBox()).height).toBeGreaterThan(closedHeight + 300);
-  await expect(detail.locator('.app-facts dt')).toHaveText(['対応OS', '価格', 'バージョン']);
-  await expect(detail.locator('.app-facts dd')).toHaveText(['Android 4.4〜Android 17', '無料', '未公開']);
-  await expect(detail.getByRole('link', {name: /F Launcher のページを開く/})).toHaveAttribute('href', '/f-launcher/');
-  // 色・角丸・面は F Launcher（M3E）のものに変わり、書体と太さはいつものまま（すべて太字）
-  await expect.poll(surface).toBe('rgb(0, 0, 0)');
-  await expect(page.locator('.content-screen')).toHaveCSS('border-top-left-radius', '32px');
-  await expect(page.locator('#fLauncherItem')).toHaveCSS('border-top-left-radius', '28px');
-  expect(await type()).toEqual(typeBefore);
-  expect(await page.locator('.page-lead, .card-sub, #fLauncherItem :is(.app-sub, .app-meta, .app-desc, .app-facts dd, .app-get)').evaluateAll((elements) => elements.map((element) => Number(getComputedStyle(element).fontWeight)).filter((weight) => weight < 700))).toEqual([]);
-  expect(await page.locator('.page-title').evaluate((element) => getComputedStyle(element).fontFamily)).not.toContain('Google Sans Flex');
-  expect(await boxes()).toEqual(layout);
-  // 見出しにはカードの面を付けない
-  expect(await page.locator('.apps-hero').evaluate((element) => getComputedStyle(element, '::before').content)).toBe('none');
-  // 後ろは落ち着いた黒い背景に、アイコンやウィジェットの形が浮かぶだけ（ステータスバーや壁紙の図形はない）
-  await expect(world).toHaveCSS('background-color', 'rgb(0, 0, 0)');
-  await expect(world.locator('.fl-status, .fl-wall, .fl-space, .fl-shape')).toHaveCount(0);
-  expect(await world.locator('.fl-float-icon').count()).toBeGreaterThanOrEqual(6);
-  expect(await world.locator('.fl-float-pill, .fl-float-ring, .fl-float-apps').count()).toBeGreaterThanOrEqual(4);
-  await expect(world.locator('.fl-float').first()).toHaveCSS('opacity', '1');
-  // 文字は使わない
-  expect(await world.evaluate((element) => element.textContent.trim())).toBe('');
-  expect(await preview.evaluate((element) => element.textContent.trim())).toBe('');
-  // 浮かぶアイコンは、ときどき M3E の別の形へ変わる
-  const shapes = () => world.locator('.fl-float-icon').evaluateAll((elements) => elements.map((element) => element.style.getPropertyValue('--shape')).join());
-  const firstShapes = await shapes();
-  await expect.poll(shapes, {timeout: 8000}).not.toBe(firstShapes);
-  // 見本のスマホは、テンプレート・アイコンの並びが自動でランダムに入れかわる
-  await expect.poll(() => preview.evaluate((element) => element.querySelector('.fl-space').dataset.template), {timeout: 8000}).not.toBe('deck');
-  await expect.poll(() => preview.evaluate((element) => [...element.querySelectorAll('.fl-lower-grid > *')].some((item) => item.style.gridArea)), {timeout: 8000}).toBe(true);
-  expect(await audit(page)).toEqual([]);
-
-  // もう一度押すと閉じて、いつものテーマに戻る
-  await page.mouse.click(box.x + 140, box.y + box.height / 2);
-  await expect(card).toHaveAttribute('aria-expanded', 'false');
-  await expect(html).not.toHaveAttribute('data-world', /.+/);
-  await expect(world).toBeHidden();
-  await expect(detail).toBeHidden();
-  await expect.poll(surface).toBe(before);
-  expect(await boxes()).toEqual(layout);
-
-  // キーボード: Enter で開き、Esc で閉じる
-  await card.focus();
-  await page.keyboard.press('Enter');
-  await expect(html).toHaveAttribute('data-world', 'f');
-  await expect(detail.getByRole('link', {name: /F Launcher のページを開く/})).toBeVisible();
-  await page.keyboard.press('Tab');
-  await expect(preview).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(card).toBeFocused();
-  await expect(card).toHaveAttribute('aria-expanded', 'false');
-  await expect(html).not.toHaveAttribute('data-world', /.+/);
+  const row = page.locator('.all [href="#mversexr"]');
+  await row.scrollIntoViewIfNeeded();
+  const top = await page.evaluate(() => scrollY);
+  expect(top).toBeGreaterThan(100);
+  await row.click();
+  await expect(html).toHaveAttribute('data-app', 'mversexr');
+  await settled(page);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  // ほかのアプリへ、そのまま移れる
+  await page.locator('#mversexr .others [href="#soniva"]').click();
+  await expect(html).toHaveAttribute('data-app', 'soniva');
+  await settled(page);
+  await page.goBack();
+  await expect(html).toHaveAttribute('data-app', 'mversexr');
+  await settled(page);
+  await page.getByRole('link', {name: 'Appshelf の一覧へ戻る'}).click();
+  await settled(page);
+  await expect(page.locator('#store')).toBeVisible();
+  await expect(row).toBeFocused();
+  expect(Math.abs((await page.evaluate(() => scrollY)) - top)).toBeLessThanOrEqual(1);
+  // 閉じるときは履歴を増やさず、1つ戻る
+  await page.goForward();
+  await expect(html).toHaveAttribute('data-app', 'mversexr');
 });
 
-test('on phones, tapping F Launcher opens its details and the home screen preview', async ({browser}) => {
-  const context = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true});
+test('an app opened by its own address starts in its theme, and quick taps end where the last one points', async ({page}) => {
+  await mockNetwork(page);
+  await page.goto(`${SHELF}#droidhub`);
+  await expect(page.locator('html')).toHaveAttribute('data-app', 'droidhub');
+  expect(await surface(page)).toBe(WORLDS.droidhub.color);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  // 本文へ移動しても、アプリは閉じない
+  await page.locator('.skip').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main')).toBeFocused();
+  await expect(page.locator('html')).toHaveAttribute('data-app', 'droidhub');
+  // 続けて押しても、最後に選んだものになる
+  await page.evaluate(() => { document.querySelector('#droidhub [href="#soniva"]').click(); document.querySelector('.brand').click(); });
+  await settled(page);
+  await expect(page.locator('#store')).toBeVisible();
+  await expect(page).toHaveURL(/\/ZeroIchiba-Appshelf\/$/);
+  await page.evaluate(() => { document.querySelector('.card[href="#soniva"]').click(); history.back(); });
+  await expect(page).toHaveURL(/\/ZeroIchiba-Appshelf\/$/);
+  await settled(page);
+  await expect(page.locator('#store')).toBeVisible();
+  await expect(page.locator('.app:visible')).toHaveCount(0);
+  await expect(page.locator('.fan [data-demo]')).toHaveCount(4);
+});
+
+test('the cards spread like a fan, and the hovered card rises while its neighbours make room', async ({page}) => {
+  await mockNetwork(page);
+  await ready(page, SHELF);
+  await expect(page.locator('html')).not.toHaveClass(/is-dealing/);
+  const cards = page.locator('.fan .card');
+  const angle = (index) => cards.nth(index).evaluate((card) => parseFloat(getComputedStyle(card).rotate));
+  expect(await Promise.all([0, 1, 2, 3].map(angle))).toEqual([-7.5, -2.5, 2.5, 7.5]);
+  const left = (index) => cards.nth(index).evaluate((card) => card.getBoundingClientRect().left);
+  const top = (index) => cards.nth(index).evaluate((card) => card.getBoundingClientRect().top);
+  const [neighbour, height] = [await left(2), await top(1)];
+  await cards.nth(1).hover();
+  await expect.poll(() => top(1)).toBeLessThan(height - 15);
+  await expect.poll(() => left(2)).toBeGreaterThan(neighbour + 12);
+  // 扇になるいちばん狭い幅でも、4枚とも画面に収まる
+  for (const width of [1440, 1100]) {
+    await page.setViewportSize({width, height: 900});
+    await expectNoHorizontalOverflow(page);
+    expect(await left(0)).toBeGreaterThanOrEqual(0);
+  }
+});
+
+test('on phones, the fan is swiped card by card with a counter, and tapping a card opens the app', async ({browser}) => {
+  const context = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true, locale: 'ja-JP'});
   const page = await context.newPage();
   await mockNetwork(page);
-  await ready(page, '/ZeroIchiba-Appshelf/');
-  await page.locator('#fLauncherCard').dispatchEvent('pointerenter', {pointerType: 'touch'});
-  await page.waitForTimeout(250);
-  await expect(page.locator('html')).not.toHaveAttribute('data-world', /.+/);
+  await ready(page, SHELF);
   await expectNoHorizontalOverflow(page);
-  await page.locator('#fLauncherCard').tap();
-  await expect(page.locator('html')).toHaveAttribute('data-world', 'f');
-  const preview = page.locator('#appPreview');
-  await expect(preview).toBeVisible();
-  await expect.poll(async () => (await preview.boundingBox()).height).toBeGreaterThan(400);
-  const rect = await preview.boundingBox();
-  expect(rect.x).toBeGreaterThanOrEqual(0);
-  expect(rect.x + rect.width).toBeLessThanOrEqual(390);
-  await expect(page.getByRole('link', {name: /F Launcher のページを開く/})).toBeVisible();
+  const at = page.locator('#fanAt');
+  const next = page.getByRole('button', {name: '次のアプリ'});
+  await expect(at).toHaveText('01');
+  await expect(page.getByRole('button', {name: '前のアプリ'})).toBeDisabled();
+  for (const count of ['02', '03', '04']) {
+    await next.click();
+    await expect(at).toHaveText(count);
+  }
+  await expect(next).toBeDisabled();
+  // 真ん中のカードはまっすぐで、画面の中央にある
+  const card = page.locator('.card[href="#mversexr"]');
+  await expect.poll(() => card.evaluate((element) => { const rect = element.getBoundingClientRect(); return Math.abs(rect.left + rect.width / 2 - 195); })).toBeLessThanOrEqual(1.5);
+  expect(await audit(page)).toEqual([]);
+  await card.tap();
+  await expect(page.locator('html')).toHaveAttribute('data-app', 'mversexr');
+  await settled(page);
   await expectNoHorizontalOverflow(page);
   expect(await audit(page)).toEqual([]);
+  await page.goBack();
+  await settled(page);
+  // 開いていたカードの所へ戻る
+  await expect(at).toHaveText('04');
   await context.close();
 });
 
+test('the list can be narrowed down to Android or Windows', async ({page}) => {
+  await mockNetwork(page);
+  await ready(page, SHELF);
+  const names = page.locator('.all .row:visible .name');
+  await page.getByRole('radio', {name: 'Android'}).check();
+  await expect(names).toHaveText(['F Launcher', 'Soniva']);
+  await page.keyboard.press('ArrowRight');
+  await expect(names).toHaveText(['DroidHub', 'MverseXR']);
+  await page.getByRole('radio', {name: 'すべて'}).check();
+  await expect(names).toHaveCount(4);
+});
+
+test('the previews move by themselves and one button stops them everywhere', async ({page}) => {
+  await mockNetwork(page);
+  await ready(page, SHELF);
+  const phone = page.locator('[data-demo="phone"]');
+  const picture = (kind) => page.locator(`[data-demo="${kind}"]`).evaluate((canvas) => canvas.toDataURL());
+  await expect.poll(() => phone.evaluate((element) => element.querySelector('.fl-space').dataset.template), {timeout: 8000}).not.toBe('deck');
+  const water = await picture('water');
+  await expect.poll(() => picture('water')).not.toBe(water);
+  await page.locator('.fan-tools').getByRole('button', {name: '見本を止める'}).click();
+  const still = [await picture('water'), await picture('lenses')];
+  await page.waitForTimeout(400);
+  expect([await picture('water'), await picture('lenses')]).toEqual(still);
+  // 止めたまま、アプリのページへ引きつがれる
+  await page.locator('.card[href="#soniva"]').click();
+  await settled(page);
+  await page.locator('#soniva').getByRole('button', {name: '見本を動かす'}).click();
+  const moving = await picture('water');
+  await expect.poll(() => picture('water')).not.toBe(moving);
+});
+
+test('with reduced motion, apps open at once without the wave and the previews start paused', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.addInitScript(() => { window.waves = 0; const start = document.startViewTransition; document.startViewTransition = function (...args) { window.waves += 1; return start.apply(this, args); }; });
+  await mockNetwork(page);
+  await ready(page, SHELF);
+  await expect(page.locator('.fan-tools').getByRole('button', {name: '見本を動かす'})).toBeVisible();
+  await page.locator('.card[href="#soniva"]').click();
+  expect(await surface(page)).toBe(WORLDS.soniva.color);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#store')).toBeVisible();
+  expect(await page.evaluate(() => window.waves)).toBe(0);
+});
+
+test('the store starts light, remembers the dark theme, and leads back to the homepage the visitor came from', async ({page}) => {
+  await page.addInitScript(() => sessionStorage.setItem('zero-home', 'g'));
+  await mockNetwork(page);
+  await ready(page, SHELF);
+  expect(await surface(page)).toBe('rgb(244, 245, 245)');
+  await page.getByRole('button', {name: 'ダークモードにする'}).click();
+  await expect.poll(() => surface(page)).toBe('rgb(17, 19, 20)');
+  await page.reload();
+  expect(await surface(page)).toBe('rgb(17, 19, 20)');
+  await expect(page.getByRole('button', {name: 'ライトモードにする'})).toBeVisible();
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#111314');
+  expect(await audit(page)).toEqual([]);
+  await expect(page.locator('.bar a[data-home]')).toHaveAttribute('href', '/g/#content');
+  // アプリのページは、ダークでもそのアプリの色のまま
+  await page.goto(`${SHELF}?d#soniva`);
+  expect(await surface(page)).toBe(WORLDS.soniva.color);
+});
+
+/* ===== F Launcher（/f-launcher/）と DroidHub（/droidhub/）のページ ===== */
 test('the second space and the icon area keep square cells: 1x1, 2x2 and 3x3 widgets are squares', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await mockNetwork(page);
@@ -233,8 +339,8 @@ for (const width of [320, 1440]) {
     await page.setViewportSize({width, height: 900});
     await mockNetwork(page);
     await ready(page, '/ZeroIchiba-Appshelf/');
-    await page.locator('#fLauncherCard').click();
-    await page.getByRole('link', {name: /F Launcher のページを開く/}).click();
+    await page.locator('.card[href="#f-launcher"]').click();
+    await page.locator('#f-launcher').getByRole('link', {name: 'くわしいページ'}).click();
     await expect(page).toHaveURL(/\/f-launcher\/$/);
     expect(new URL(page.url()).pathname).toBe('/f-launcher/');
     await expect(page.locator('h1')).toHaveText('F Launcher');
@@ -277,134 +383,17 @@ for (const width of [320, 1440]) {
     expect(await audit(page)).toEqual([]);
     await page.getByRole('navigation', {name: 'ほかのページ'}).getByRole('link', {name: '配布アプリ'}).click();
     await expect(page).toHaveURL(/\/ZeroIchiba-Appshelf\/$/);
-    await expect(page.locator('html')).not.toHaveAttribute('data-world', /.+/);
+    await expect(page.locator('#store')).toBeVisible();
   });
 }
-
-test('choosing DroidHub opens its details and turns the app list into its green world, and only one app opens at a time', async ({page}) => {
-  await mockNetwork(page);
-  await ready(page, '/ZeroIchiba-Appshelf/');
-  const html = page.locator('html');
-  const surface = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  const fCard = page.locator('#fLauncherCard');
-  const card = page.locator('#droidHubCard');
-  const detail = page.locator('#droidHubDetail');
-  const world = page.locator('#dhWorld');
-  const preview = page.locator('#dhPreview');
-  // 行は、アイコンと名前だけ
-  await expect(card.locator('.app-name')).toHaveText('DroidHub');
-  await expect(card.locator('.app-meta')).toHaveText('Windows・開発ツール');
-  await expect(card).toHaveAttribute('aria-expanded', 'false');
-  await expect(detail).toBeHidden();
-
-  await card.click();
-  await expect(card).toHaveAttribute('aria-expanded', 'true');
-  await expect(html).toHaveAttribute('data-world', 'dh');
-  await expect(world).toBeVisible();
-  await expect(page.locator('#flWorld')).toBeHidden();
-  await expect(detail).toBeVisible();
-  await expect(detail.locator('.app-facts dt')).toHaveText(['対応OS', '価格', 'バージョン']);
-  await expect(detail.locator('.app-facts dd')).toHaveText(['Windows', '無料', '未公開']);
-  await expect(detail.getByRole('link', {name: /DroidHub のページを開く/})).toHaveAttribute('href', '/droidhub/');
-  // DroidHub の画面と同じ色（深い緑の黒・ミントのタイトル）
-  await expect.poll(surface).toBe('rgb(15, 21, 19)');
-  await expect(page.locator('.page-title')).toHaveCSS('color', 'rgb(91, 219, 174)');
-  await expect(page.locator('.apps-hero .eyebrow-swap.is-dh')).toHaveCSS('opacity', '1');
-  // 後ろの世界と見本には文字を使わない。見本は自動で動く
-  expect(await world.evaluate((element) => element.textContent.trim())).toBe('');
-  expect(await preview.evaluate((element) => element.textContent.trim())).toBe('');
-  await expect.poll(() => preview.evaluate((element) => element.dataset.screen), {timeout: 8000}).toBe('1');
-  expect(await audit(page)).toEqual([]);
-
-  // F Launcher を選ぶと、DroidHub は閉じて F Launcher の世界になる
-  await fCard.click();
-  await expect(fCard).toHaveAttribute('aria-expanded', 'true');
-  await expect(card).toHaveAttribute('aria-expanded', 'false');
-  await expect(html).toHaveAttribute('data-world', 'f');
-  await expect(page.locator('#flWorld')).toBeVisible();
-  await expect(world).toBeHidden();
-  await expect(detail).toBeHidden();
-  await expect.poll(surface).toBe('rgb(0, 0, 0)');
-  await fCard.click();
-  await expect(html).not.toHaveAttribute('data-world', /.+/);
-  await expect(page.locator('.fl-world.is-on')).toHaveCount(0);
-});
-
-test('pressing a row in the app list gives immediate feedback before the theme changes', async ({page}) => {
-  // 対応する端末で震えるかを確かめるため、振動の呼び出しを記録する
-  await page.addInitScript(() => { window.vibrations = []; navigator.vibrate = (pattern) => { window.vibrations.push(pattern); return true; }; });
-  await mockNetwork(page);
-  await ready(page, '/ZeroIchiba-Appshelf/');
-  const card = page.locator('#fLauncherCard');
-  const box = await card.boundingBox();
-  await page.mouse.move(box.x + 200, box.y + box.height / 2);
-  await page.mouse.down();
-  // 押した瞬間: 行が沈み、押した場所から波紋が広がる
-  await expect(card).toHaveClass(/is-pressed/);
-  await expect(card.locator('.app-ripple')).toHaveCount(1);
-  expect(await card.locator('.app-ripple').evaluate((element) => [element.style.getPropertyValue('--rx'), element.style.getPropertyValue('--ry')])).toEqual(['200px', `${Math.round(box.height / 2)}px`]);
-  await expect.poll(() => card.evaluate((element) => getComputedStyle(element).scale)).not.toBe('1');
-  await page.mouse.up();
-  // 離すと: アイコンが弾み、「詳細」のボタンが少しつぶれ、短く震える。そのあとでテーマが波で変わる
-  await expect(card).not.toHaveClass(/is-pressed/);
-  await expect(card.locator('.app-icon')).toHaveClass(/is-bump/);
-  await expect(card.locator('.app-get')).toHaveClass(/is-bump/);
-  expect(await page.evaluate(() => window.vibrations)).toEqual([12]);
-  await expect(page.locator('html')).toHaveAttribute('data-world', 'f');
-  await expect(card.locator('.app-ripple')).toHaveCount(0);
-  await expect(card.locator('.app-icon')).not.toHaveClass(/is-bump/);
-  // キーボードで押したときも、行の真ん中から波紋が出る
-  await page.locator('#droidHubCard').focus();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#droidHubCard .app-ripple')).toHaveCount(1);
-  await expect(page.locator('html')).toHaveAttribute('data-world', 'dh');
-});
-
-test('while the wave runs, the tapped row stays in place and the page cannot be scrolled', async ({page}) => {
-  // 上の行が閉じた分だけ上へスクロールできる高さの画面（スクロールできる分が足りないときは、行は上へ動く）
-  await page.setViewportSize({width: 1440, height: 520});
-  await mockNetwork(page);
-  await ready(page, '/ZeroIchiba-Appshelf/');
-  const html = page.locator('html');
-  // F Launcher を開いてから下へスクロールし、DroidHub を押す（上の F Launcher は閉じる）
-  await page.locator('#fLauncherCard').click();
-  await expect(html).toHaveAttribute('data-world', 'f');
-  await expect(html).not.toHaveClass(/fl-lock/);
-  // 開いている F Launcher の詳細が画面の上に見えていて、DroidHub の行が画面の下にある
-  await page.evaluate(() => document.getElementById('droidHubCard').scrollIntoView({block: 'end', behavior: 'instant'}));
-  await expect.poll(() => page.locator('#fLauncherDetail').evaluate((element) => Math.round(element.getBoundingClientRect().bottom))).toBeGreaterThan(200);
-  const card = page.locator('#droidHubCard');
-  const top = () => card.evaluate((element) => Math.round(element.getBoundingClientRect().top));
-  const before = await top();
-  const box = await card.boundingBox();
-  await page.mouse.click(box.x + 140, box.y + box.height / 2);
-  // 演出のあいだはスクロールできない（ホイール・タッチ・キーを止め、ページのスクロールも止める）
-  await expect(html).toHaveClass(/fl-lock/);
-  expect(await page.evaluate(() => [
-    getComputedStyle(document.documentElement).overflowY,
-    !window.dispatchEvent(new WheelEvent('wheel', {deltaY: 300, cancelable: true})),
-    !window.dispatchEvent(new KeyboardEvent('keydown', {key: 'PageDown', cancelable: true})),
-  ])).toEqual(['hidden', true, true]);
-  await page.mouse.wheel(0, 600);
-  await expect(html).toHaveAttribute('data-world', 'dh');
-  await expect(html).not.toHaveClass(/fl-wave/);
-  await expect(html).not.toHaveClass(/fl-lock/);
-  // 押した行は、押したときと同じ場所にある（上の行が閉じても動かない）
-  expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(2);
-  await expect(page.locator('#fLauncherCard')).toHaveAttribute('aria-expanded', 'false');
-  // 演出が終わったら、またスクロールできる
-  const scrolled = await page.evaluate(() => scrollY);
-  await page.mouse.wheel(0, 300);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(scrolled);
-});
 
 for (const width of [320, 1440]) {
   test(`the DroidHub page uses the colors of the app and its window preview runs by itself at ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height: 900});
     await mockNetwork(page);
     await ready(page, '/ZeroIchiba-Appshelf/');
-    await page.locator('#droidHubCard').click();
-    await page.getByRole('link', {name: /DroidHub のページを開く/}).click();
+    await page.locator('.card[href="#droidhub"]').click();
+    await page.locator('#droidhub').getByRole('link', {name: 'くわしいページ'}).click();
     await expect(page).toHaveURL(/\/droidhub\/$/);
     await expect(page.locator('h1')).toHaveText('DroidHub');
     await expect(page.locator('#toolbar')).toHaveCount(0);
@@ -435,7 +424,7 @@ for (const width of [320, 1440]) {
     expect(await audit(page)).toEqual([]);
     await page.getByRole('navigation', {name: 'ほかのページ'}).getByRole('link', {name: '配布アプリ'}).click();
     await expect(page).toHaveURL(/\/ZeroIchiba-Appshelf\/$/);
-    await expect(page.locator('html')).not.toHaveAttribute('data-world', /.+/);
+    await expect(page.locator('#store')).toBeVisible();
   });
 }
 
@@ -465,21 +454,6 @@ test('with reduced motion, the F Launcher home screen starts paused', async ({pa
   await mockNetwork(page);
   await ready(page, '/f-launcher/');
   await expect(page.locator('#flPhone')).toHaveAttribute('aria-label', /止めています/);
-});
-
-test('the app list keeps its own look after the gadget homepage', async ({page}) => {
-  await page.emulateMedia({colorScheme: 'dark'});
-  await page.addInitScript(() => {
-    sessionStorage.setItem('zero-home', 'g');
-    localStorage.setItem('zero-gadget-theme', 'light');
-  });
-  await mockNetwork(page);
-  await ready(page, '/ZeroIchiba-Appshelf/');
-  await expect(page.locator('html')).not.toHaveClass(/g-look/);
-  // ダーク/ライトも、/v/ と同じ設定のまま（ガジェット向けの設定は使わない）
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.locator('#hueButton')).toBeVisible();
-  await expect(page.locator('#toolbar a[data-home]')).toHaveAttribute('href', '/g/');
 });
 
 test('the app pages lead back to the homepage the visitor came from', async ({page}) => {

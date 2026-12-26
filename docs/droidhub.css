@@ -214,23 +214,3 @@ html.vt-arrived .dh-page .dh-app-icon,html.vt-arrived .dh-page .dh-title{animati
 @media(max-width:1000px){
 .dh-hero{grid-template-columns:minmax(0,1fr);padding:24px 0 48px}
 }
-
-/* ===== 一覧の後ろの DroidHub の世界: 深い緑の黒に、端末のアイコンや進み具合の形が浮かぶ ===== */
-#dhWorld{background:radial-gradient(90% 70% at 100% 0%,#14241f 0%,transparent 70%),radial-gradient(70% 60% at 0% 100%,#101b17 0%,transparent 70%),var(--dh-surface)}
-#dhWorld .fl-float{background-color:var(--dh-surface-container-high)}
-#dhWorld .fl-float svg{fill:#9fb0a9}
-#dhWorld .fl-float .fl-line{--lc:var(--dh-on-surface-variant)}
-#dhWorld .fl-float .fl-line.is-dim{--lc:#5f6e68}
-#dhWorld .fl-float-icon.is-accent{background-color:var(--dh-primary-container)}
-#dhWorld .fl-float-icon.is-accent svg{fill:var(--dh-on-primary-container)}
-#dhWorld .fl-float-ring::before{background:conic-gradient(from 200deg,var(--dh-primary) calc(var(--p) * 1%),var(--dh-surface-container-highest) 0)}
-#dhWorld .fl-float-pill.is-run{background-color:var(--dh-primary)}
-#dhWorld .fl-float-pill.is-run svg{fill:var(--dh-on-primary)}
-#dhWorld .fl-float-pill.is-run .fl-line{--lc:var(--dh-on-primary)}
-#dhWorld .fl-float-pill.is-wave{gap:2.6cqi;padding:0 7cqi}
-#dhWorld .fl-float-pill.is-wave .dh-wave{--wh:3.4cqi;width:100%}
-#dhWorld .fl-float-chips{display:flex;gap:2cqi;background:none}
-#dhWorld .fl-float-chips i{display:block;width:13cqi;height:5.4cqi;background:var(--dh-surface-container-highest);border-radius:9999px}
-#dhWorld .fl-float-chips i:first-child{background:var(--dh-primary)}
-#dhWorld.is-paused .dh-wave-on{animation-play-state:paused}
-#dhWorld .fl-c1 .fl-line:first-child{width:24cqi;height:3cqi}

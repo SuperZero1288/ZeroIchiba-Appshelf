@@ -1,0 +1,301 @@
+/* ZERO — Appshelf（/ZeroIchiba-Appshelf/）。アプリストアの見た目。
+   店先は、うすい灰色の地に白いカード。4枚のアプリのカードが扇のように並び、下に一覧がある。
+   アプリを開くと、上から波が通り、ページ全体がそのアプリの色（--t-*）に置きかわる（動きは shelf.js）。
+   色はアプリごとに [data-tone] にまとめてあり、カード・一覧・アプリのページの3か所で同じものを使う。
+   F Launcher と DroidHub の見本は flauncher.css と droidhub.css のものを使う。 */
+
+/* ===== 色 ===== */
+:root{
+--bg:#f4f5f5;
+--card:#fff;
+--ink:#16191a;
+--ink-2:#5b6366;
+--line:rgb(18 26 30 / .09);
+--track:#e8eaea;
+--thumb:#fff;
+--cta:#16191a;
+--on-cta:#fff;
+--focus:#16191a;
+--shadow:0 1px 2px rgb(18 26 30 / .05),0 18px 40px -16px rgb(18 26 30 / .16);
+--sans:'Geist','Zen Kaku Gothic New',system-ui,sans-serif;
+--dots:'Doto','Geist Mono',ui-monospace,monospace;
+/* ばね（小さく1回だけ行きすぎる・ほとんど行きすぎない） */
+--spring:linear(0,.077,.254,.463,.662,.826,.947,1.025,1.068,1.083,1.08,1.067,1.05,1.033,1.018,1.007,.999,.995,.993,.993,.994,.995,.997,.998,.999,1);
+--settle:linear(0,.057,.187,.343,.498,.635,.748,.837,.902,.949,.979,.998,1.009,1.014,1.015,1.014,1.012,1.01,1.008,1.005,1.004,1.002,1.001,1);
+--card-w:min(74vw,292px);
+color-scheme:light;
+}
+html[data-theme="dark"]{
+--bg:#111314;
+--card:#1b1e1f;
+--ink:#f1f3f3;
+--ink-2:#a4acae;
+--line:rgb(255 255 255 / .1);
+--track:#26292b;
+--thumb:#454b4e;
+--cta:#f1f3f3;
+--on-cta:#111314;
+--focus:#f1f3f3;
+--shadow:0 1px 2px rgb(0 0 0 / .4),0 18px 40px -16px rgb(0 0 0 / .7);
+color-scheme:dark;
+}
+/* アプリごとの色。カードと一覧では、そのアプリの部品だけに使う */
+[data-tone="f-launcher"],html[data-app="f-launcher"]{--t-bg:#000;--t-card:#1c1c1e;--t-ink:#e5e2e3;--t-ink-2:#c7c5d0;--t-line:#38383a;--t-accent:#d1ddfa;--t-on:#2b3448}
+[data-tone="droidhub"],html[data-app="droidhub"]{--t-bg:#0f1513;--t-card:#1b211f;--t-ink:#dee4e0;--t-ink-2:#b5c4bd;--t-line:#303634;--t-accent:#5bdbae;--t-on:#00382b}
+[data-tone="soniva"],html[data-app="soniva"]{--t-bg:#f2704f;--t-card:#fdf0e7;--t-ink:#200c06;--t-ink-2:#45190d;--t-line:rgb(32 12 6 / .16);--t-accent:#200c06;--t-on:#fdf0e7}
+[data-tone="mversexr"],html[data-app="mversexr"]{--t-bg:#1c36e8;--t-card:#1329c4;--t-ink:#fff;--t-ink-2:#d5dbff;--t-line:rgb(255 255 255 / .2);--t-accent:#ffe14d;--t-on:#14207a}
+html[data-app]{
+--bg:var(--t-bg);
+--card:var(--t-card);
+--ink:var(--t-ink);
+--ink-2:var(--t-ink-2);
+--line:var(--t-line);
+--cta:var(--t-accent);
+--on-cta:var(--t-on);
+--focus:var(--t-ink);
+--shadow:none;
+color-scheme:dark;
+}
+html[data-app="soniva"]{color-scheme:light}
+/* カードの面と地で文字の色が変わらないように、面の上の文字は別に決める */
+html[data-app="soniva"] .sheet{--ink-2:#6b3324}
+
+/* ===== 土台 ===== */
+*,*::before,*::after{box-sizing:border-box}
+html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100vh;margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+[hidden]{display:none!important}
+h1,h2,h3,p,ul,dl,dd,figure,fieldset{margin:0;padding:0}
+ul{list-style:none}
+fieldset{min-width:0;border:0}
+a{color:inherit;text-decoration:none}
+button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+svg{display:block;fill:currentColor}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+h1:focus{outline:0}
+h1,h2,h3,p,dd,li,.tag{overflow-wrap:anywhere;text-wrap:pretty}
+h1,h2,h3,dd,li,.tag,.intro p{word-break:auto-phrase}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;left:16px;top:12px;z-index:20;padding:10px 18px;background:var(--cta);color:var(--on-cta);border-radius:99px;translate:0 -80px}
+.skip:focus{translate:0 0}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+
+/* ===== 上のバー ===== */
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.bar-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:inline-flex;align-items:center;min-height:44px;margin-left:-6px;padding:0 14px 0 6px;font-weight:600;letter-spacing:-.01em;border-radius:99px}
+.brand-mark{display:grid;place-items:center;width:32px;height:32px;overflow:hidden}
+.brand-mark svg{grid-area:1/1;width:24px;height:24px;transition:translate .45s var(--settle),opacity .2s}
+.brand-back{opacity:0;translate:14px 0}
+html[data-app] .brand-back{opacity:1;translate:0 0}
+html[data-app] .brand-shelf{opacity:0;translate:-14px 0}
+.brand span:last-child{margin-left:4px}
+.bar-end{display:flex;gap:4px;margin-right:-10px}
+.round{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;transition:background-color .2s,scale .35s var(--spring)}
+.round svg{width:22px;height:22px}
+.round:active{scale:.9}
+html[data-app] #themeButton{display:none}
+html[data-theme="dark"] .icon-moon,html:not([data-theme="dark"]) .icon-sun{display:none}
+@media(hover:hover){
+.round:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.brand:hover .brand-back{translate:-3px 0}
+}
+
+/* ===== 店先: 名前と、扇のように並ぶカード ===== */
+.intro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 40px;padding:36px 0 8px}
+.intro h1{font-size:clamp(46px,8vw,84px);line-height:1;font-weight:600;letter-spacing:-.055em}
+.intro p{max-width:20em;padding-bottom:4px;color:var(--ink-2)}
+.fan{display:flex;padding:40px calc(50% - var(--card-w) / 2) 56px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.fan::-webkit-scrollbar{display:none}
+.fan li{position:relative;flex:0 0 var(--card-w);margin-inline:6px;scroll-snap-align:center;view-timeline:--card inline;view-timeline-inset:calc(50% - var(--card-w) * 1.5)}
+.fan li:first-child{margin-left:0}
+.fan li:last-child{margin-right:0}
+.card{position:relative;display:flex;flex-direction:column;aspect-ratio:1 / 1.38;padding:22px 22px 0;overflow:hidden;background:var(--t-bg);color:var(--t-ink);border-radius:36px;corner-shape:superellipse(1.4);box-shadow:0 1px 2px rgb(18 26 30 / .12),0 28px 48px -22px rgb(18 26 30 / .45);transform-origin:50% 120%}
+html[data-theme="dark"] .card{box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1),0 28px 48px -22px #000}
+.card:focus-visible{outline-offset:5px}
+.card .name{width:fit-content;margin-top:16px;font-size:25px;line-height:1.2;font-weight:600;letter-spacing:-.03em}
+.card .tag{margin-top:5px;color:var(--t-ink-2);font-size:14px;line-height:1.5}
+.art{position:relative;flex:1;min-height:0;margin:20px -22px 0}
+/* 見本: カードでは上の部分だけを見せる */
+.art .fl-phone{--phone-w:calc(var(--card-w) * .66);position:absolute;left:50%;top:0;translate:-50% 0}
+.art .dh-window{position:absolute;left:22px;top:0;width:calc(var(--card-w) * 1.24)}
+.dot-field{position:absolute;inset:0;display:block;width:100%;height:100%}
+/* スマホ: 指で送ると、カードが扇の形に回る（真ん中のカードがいちばん上） */
+@media(prefers-reduced-motion:no-preference){
+@supports((animation-timeline:view()) and (animation-range:entry)){
+@media(max-width:1099px){
+.fan li{margin-inline:calc(var(--card-w) * -.06);animation:fanOrder auto linear both;animation-timeline:--card}
+.fan .card{animation:fanTurn auto linear both,fanDrop auto linear both;animation-timeline:--card,--card}
+}
+}
+}
+@keyframes fanOrder{0%,100%{z-index:0}50%{z-index:10}}
+@keyframes fanTurn{0%{rotate:24deg}50%{rotate:0deg}100%{rotate:-24deg}}
+@keyframes fanDrop{0%{scale:.84;animation-timing-function:ease-out}50%{scale:1;animation-timing-function:ease-in}100%{scale:.84}}
+/* 広い画面: 4枚とも見える。カーソルを乗せたカードが持ち上がり、となりが場所をゆずる */
+@media(min-width:1100px){
+:root{--card-w:clamp(230px,22vw,292px)}
+.fan{--n:4;justify-content:center;padding:56px 0 76px;overflow:visible}
+.fan li,.fan li:first-child,.fan li:last-child{--k:calc(var(--i) - (var(--n) - 1) / 2);margin-inline:-14px}
+.fan .card{rotate:calc(var(--k) * 5deg);translate:var(--push,0px) calc(var(--k) * var(--k) * 11px);transition:rotate .55s var(--spring),translate .55s var(--spring),scale .55s var(--spring)}
+.fan li:is(:hover,:has(:focus-visible)){z-index:5}
+.fan li:is(:hover,:has(:focus-visible)) .card{rotate:calc(var(--k) * 1deg);translate:0 -20px;scale:1.03}
+.fan li:has(~ li:is(:hover,:has(:focus-visible))){--push:-16px}
+.fan li:is(:hover,:has(:focus-visible))~li{--push:16px}
+.fan li .card:active{scale:1}
+html.is-dealing .fan .card{animation:deal .9s var(--settle) calc(var(--i) * 60ms) backwards}
+}
+@keyframes deal{from{rotate:0deg;translate:calc(var(--k) * -240px) 60px;scale:.94}}
+
+/* 扇の下の操作: 前後・何枚目・見本を止める */
+.fan-tools{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:-26px}
+.fan-tools .round{background:var(--card);box-shadow:var(--shadow)}
+.fan-tools .round:disabled{opacity:.4;cursor:default;box-shadow:none}
+.count{min-width:88px;font:900 24px/1 var(--dots);text-align:center;letter-spacing:.02em}
+.count small{color:var(--ink-2);font-size:inherit}
+@media(min-width:1100px){
+.fan-tools{margin-top:-44px}
+.fan-tools :is(.count,[data-step]){display:none}
+}
+.is-paused .icon-pause,:not(.is-paused)>.icon-play{display:none}
+
+/* ===== すべてのアプリ ===== */
+.all{padding:72px 0 24px}
+.all-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;margin-bottom:20px}
+h2{font-size:26px;line-height:1.3;font-weight:600;letter-spacing:-.025em}
+.seg{position:relative;display:grid;grid-template-columns:repeat(3,96px);padding:4px;background:var(--track);border-radius:99px;isolation:isolate}
+.seg::before{content:"";position:absolute;z-index:-1;left:4px;top:4px;bottom:4px;width:96px;background:var(--thumb);border-radius:99px;box-shadow:0 1px 3px rgb(18 26 30 / .14);translate:calc(var(--at,0) * 100%) 0;transition:translate .5s var(--spring)}
+.seg:has([value="android"]:checked){--at:1}
+.seg:has([value="windows"]:checked){--at:2}
+.seg label{position:relative;display:grid;place-items:center;min-height:40px;color:var(--ink-2);font-size:14px;font-weight:600;border-radius:99px;cursor:pointer;transition:color .2s}
+.seg label:has(:checked){color:var(--ink)}
+.seg label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.seg input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rows[data-os="android"] [data-os="windows"],.rows[data-os="windows"] [data-os="android"]{display:none}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;padding:18px 20px 18px 18px;background:var(--card);border-radius:30px;corner-shape:superellipse(1.4);box-shadow:inset 0 0 0 1px var(--line),var(--shadow);transition:scale .45s var(--spring)}
+.row:active{scale:.98}
+.row .name{display:block;width:fit-content;font-size:18px;line-height:1.35;font-weight:600;letter-spacing:-.015em}
+.row .tag{display:block;margin-top:2px;color:var(--ink-2);font-size:13.5px;line-height:1.5}
+.row .get{display:grid;place-items:center;min-width:64px;height:36px;padding:0 16px;background:var(--track);font-size:14px;font-weight:600;border-radius:99px;transition:background-color .25s,color .25s}
+html[data-app] .row .get{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.row .icon{transition:rotate .5s var(--spring),scale .5s var(--spring)}
+@media(hover:hover){
+.row:hover .get{background:var(--t-bg);color:var(--t-ink)}
+html[data-app] .row:hover .get{background:var(--cta);color:var(--on-cta)}
+.row:hover .icon{rotate:-6deg;scale:1.05}
+}
+
+/* ===== アイコン ===== */
+.icon{display:grid;place-items:center;flex:none;width:var(--s,60px);height:var(--s,60px);background:var(--t-accent);color:var(--t-on)}
+.icon svg{width:52%;height:52%}
+.icon.is-round{border-radius:50%}
+.icon.is-cookie{clip-path:var(--shape-cookie9)}
+/* Soniva と MverseXR は仮のアイコン（本物が来たら <img> に置きかえる） */
+.icon.is-temp{border-radius:27%;background:var(--temp);color:var(--on-temp);font:900 calc(var(--s,60px) * .62)/1 var(--dots)}
+@supports(corner-shape:squircle){.icon.is-temp{border-radius:50%;corner-shape:superellipse(1.7)}}
+.icon img{width:100%;height:100%;border-radius:inherit}
+[data-tone="soniva"] .is-temp,.is-temp[data-tone="soniva"]{--temp:#fdf0e7;--on-temp:#c33c1b}
+[data-tone="mversexr"] .is-temp,.is-temp[data-tone="mversexr"]{--temp:#fff;--on-temp:#1c36e8}
+.row[data-tone="soniva"] .is-temp{--temp:#f2704f;--on-temp:#200c06}
+.row[data-tone="mversexr"] .is-temp{--temp:#1c36e8;--on-temp:#fff}
+
+/* ===== アプリのページ ===== */
+/* #アプリ で直接開いたときに、ブラウザがページの上までスクロールするようにする */
+.app{padding:32px 0 24px;scroll-margin-top:50vh}
+.app-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);align-items:center;gap:56px}
+.app-lead .icon{--s:112px}
+.app-lead h1{width:fit-content;margin-top:26px;font-size:clamp(42px,5.4vw,72px);line-height:1.04;font-weight:600;letter-spacing:-.045em}
+.app-lead .tag{margin-top:14px;max-width:24em;color:var(--ink-2);font-size:18px;line-height:1.65}
+:is([data-tone="f-launcher"],[data-tone="droidhub"]) :is(.name,h1){font-family:'Google Sans Flex',var(--sans);letter-spacing:-.025em}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 24px;font-weight:600;border-radius:99px;transition:scale .4s var(--spring),background-color .2s}
+.pill:not(:disabled):active{scale:.96}
+.pill svg{width:18px;height:18px;transition:translate .4s var(--spring)}
+.pill-main{background:var(--cta);color:var(--on-cta)}
+.pill-main:disabled{cursor:default}
+.pill-sub{background:color-mix(in srgb,var(--ink) 13%,transparent)}
+@media(hover:hover){
+.pill-sub:hover{background:color-mix(in srgb,var(--ink) 20%,transparent)}
+.pill-sub:hover svg{translate:4px 0}
+}
+.facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;margin-top:36px}
+.facts div{padding:2px 24px;border-left:1px solid var(--line)}
+.facts div:first-child{padding-left:0;border:0}
+.facts dt{color:var(--ink-2);font-size:13px;line-height:1.5}
+.facts dd{margin-top:2px;font-size:17px;line-height:1.4;font-weight:600}
+.panel{position:relative;display:grid;place-items:center;height:clamp(420px,72vh,660px);overflow:hidden;background:var(--card);border-radius:44px;corner-shape:superellipse(1.4)}
+.panel .fl-phone{--phone-w:min(264px,calc((clamp(420px,72vh,660px) - 48px) * .45))}
+.panel .dh-window{width:calc(100% - 48px)}
+.panel .round{position:absolute;right:14px;bottom:14px;z-index:2;background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html[data-app] .panel[data-dots]{background:var(--t-bg);box-shadow:inset 0 0 0 1px var(--line)}
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);gap:20px 56px;padding:88px 0 0}
+.about-text p{margin-top:14px;max-width:32em;line-height:1.85}
+.about-text p+p{color:var(--ink-2);font-size:14.5px}
+.sheet{padding:10px 28px;background:var(--card);border-radius:34px;corner-shape:superellipse(1.4)}
+.sheet li{padding:17px 0;font-size:18px;line-height:1.5;font-weight:600;border-top:1px solid var(--line)}
+.sheet li:first-child{border:0}
+.others{padding:88px 0 0}
+.others h2{margin-bottom:20px}
+.others .rows{grid-template-columns:repeat(3,minmax(0,1fr))}
+.others .row{grid-template-columns:auto minmax(0,1fr);gap:14px;padding:14px;color:var(--ink);box-shadow:none;border-radius:26px}
+.others .icon{--s:52px}
+html[data-app="soniva"] .others .row .tag{color:#6b3324}
+/* 開いたときに、文章が下から順に出てくる */
+@media(prefers-reduced-motion:no-preference){
+.app .rise{animation:rise .6s var(--settle) calc(.22s + var(--n,0) * 60ms) backwards}
+}
+@keyframes rise{from{opacity:0;translate:0 22px}}
+
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:88px;padding:24px 0 40px;color:var(--ink-2);font-size:14px;border-top:1px solid var(--line)}
+.foot a{display:inline-flex;align-items:center;min-height:44px;margin-block:-10px;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:4px}
+
+/* ===== 幅の調整 ===== */
+@media(max-width:1000px){
+.app-top,.about{grid-template-columns:minmax(0,1fr)}
+.app-top{gap:36px}
+.about{padding-top:56px}
+.others .rows{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+.intro{padding-top:20px}
+.fan{padding-top:32px}
+.all{padding-top:56px}
+.rows{grid-template-columns:minmax(0,1fr)}
+.row{gap:14px;padding:14px 16px 14px 14px;border-radius:26px}
+.seg{grid-template-columns:repeat(3,1fr);width:100%}
+.seg::before{width:calc((100% - 8px) / 3)}
+.app{padding-top:12px}
+.app-lead .icon{--s:88px}
+.app-lead h1{margin-top:20px}
+.app-lead .tag{font-size:16px}
+.actions{margin-top:22px}
+.facts{grid-template-columns:repeat(3,auto);justify-content:space-between;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.facts div{padding:0 0 0 16px}
+.facts dd{font-size:15px}
+.panel{height:auto;min-height:340px;padding:28px 0;border-radius:36px}
+.panel[data-dots]{height:420px;padding:0}
+.panel .fl-phone{--phone-w:min(62vw,250px)}
+.panel .dh-window{width:calc(100% - 28px)}
+.sheet{padding:6px 22px;border-radius:30px}
+.sheet li{font-size:16px}
+}
+
+/* ===== アプリの開け閉め（View Transitions。波の形は shelf.js が作る） =====
+   新しい画面と古い画面のすき間に、group の背景（新しいアプリの色）が帯になって見える */
+html[data-wave]::view-transition-old(root),html[data-wave]::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html[data-wave]::view-transition-group(root){background:var(--wave-color)}
+/* アイコンと名前は、広がるカードより上に出す */
+::view-transition-group(shelf-icon),::view-transition-group(shelf-name){z-index:1;animation-duration:.62s;animation-timing-function:var(--settle)}
+::view-transition-group(shelf-panel){animation-duration:.62s;animation-timing-function:var(--settle)}
+::view-transition-old(shelf-panel),::view-transition-new(shelf-panel){width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+::view-transition-old(shelf-name),::view-transition-new(shelf-name){width:auto;height:100%}
+::view-transition-old(shelf-icon),::view-transition-new(shelf-icon){height:100%}
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{transition-duration:0s!important}
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+@media(forced-colors:active){
+.card,.row,.panel,.sheet,.pill,.seg{border:1px solid CanvasText}
+.seg label:has(:checked){outline:2px solid Highlight}
+}
