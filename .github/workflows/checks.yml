@@ -1,15 +1,20 @@
-name: 表示とアクセシビリティを確認
+name: 配布ページの表示とアクセシビリティを確認
 
 on:
   pull_request:
   push:
     branches: [main]
+    paths: ['docs/**', '.github/workflows/checks.yml'] # 配布ファイルを足しただけのときは動かさない
   schedule:
     - cron: '17 20 * * 0' # 共通デザインは本体のリポジトリにあるので、週1回（月曜の朝）も確認する
   workflow_dispatch:
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: docs
 
 jobs:
   checks:
@@ -21,6 +26,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+          cache-dependency-path: docs/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm test
@@ -28,5 +34,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: test-results/
+          path: docs/test-results/
           retention-days: 7

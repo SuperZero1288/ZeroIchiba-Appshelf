@@ -2,35 +2,38 @@
 
 ぜろくんが作ったアプリの配布ページです。公開先は <https://superzero1288.github.io/ZeroIchiba-Appshelf/> です。
 
+ページは `docs/` にまとめています。`docs/` の外は公開されないので、アプリの配布ファイルなどは別のフォルダに分けて置けます。
+
 | 場所 | 中身 |
 |---|---|
-| `index.html`・`apps.css` | アプリの一覧 |
-| `apps.js` | 一覧と、各アプリのページの動き |
-| `flauncher.css`・`droidhub.css` | F Launcher・DroidHub の見た目（一覧と、各アプリのページの両方で使います） |
-| `404.html` | `/ZeroIchiba-Appshelf/` の中にないページを開いたときの表示（本体の 404 と同じ） |
-| `tests/` | 自動テスト（Playwright） |
+| `docs/index.html`・`docs/apps.css` | アプリの一覧 |
+| `docs/apps.js` | 一覧と、各アプリのページの動き |
+| `docs/flauncher.css`・`docs/droidhub.css` | F Launcher・DroidHub の見た目（一覧と、各アプリのページの両方で使います） |
+| `docs/404.html` | `/ZeroIchiba-Appshelf/` の中にないページを開いたときの表示（本体の 404 と同じ） |
+| `docs/tests/` | 自動テスト（Playwright） |
 
 前の `/apps/` を開いた人は、本体のリポジトリにある転送ページからここへ移ります。F Launcher のページ（`/f-launcher/`）と DroidHub のページ（`/droidhub/`）の HTML は、アドレスを変えないために本体のリポジトリにあります。見た目と動きは、ここの CSS と JS を使っています。
 
 ## 公開のしくみ
 
-- `main` に入れると、GitHub Pages が `https://superzero1288.github.io/ZeroIchiba-Appshelf/` に公開します。リポジトリの名前がそのままアドレスになるので、名前は変えないでください。
+- Settings → Pages で `main` の `/docs` を選んでいます。`main` に入れると、GitHub Pages が `https://superzero1288.github.io/ZeroIchiba-Appshelf/` に公開します。リポジトリの名前がそのままアドレスになるので、名前は変えないでください。
 - 色・文字・ツールバー・検索などの共通デザイン（`/site/`）とアイコン（`/favicon.ico` など）は、本体の [superzero1288.github.io](https://github.com/SuperZero1288/superzero1288.github.io) にあるものをそのまま読み込みます。
-- 本体で `/site/` のファイルを変えて `?v=` の番号を上げたときは、ここの `index.html` と `404.html` の番号も同じにします。
+- 本体で `/site/` のファイルを変えて `?v=` の番号を上げたときは、`docs/index.html` と `docs/404.html` の番号も同じにします。
 - CSS や JS を変えたときは、読み込んでいるページの `?v=` の番号を上げます。
 
 ## 手元での確認とテスト
 
-`npm run site` が、本体のサイトを `.site/` に取ってきて、その中の `/ZeroIchiba-Appshelf/` をこのフォルダにつなぎます。
+`docs/` の中で実行します。`npm run site` が、本体のサイトを `.site/` に取ってきて、その中の `/ZeroIchiba-Appshelf/` を `docs/` につなぎます。
 
 ```sh
+cd docs
 npm ci
 npx playwright install chromium
 npm run site
 python3 -m http.server 8000 --directory .site   # http://127.0.0.1:8000/ZeroIchiba-Appshelf/
 ```
 
-テストは `npm test`（本体の最新版を取り直してから実行します）。`main` への変更・PR・毎週月曜の朝に、GitHub Actions でも同じテストが動きます。
+テストは `npm test`（本体の最新版を取り直してから実行します）。`docs/` を変えたとき・PR・毎週月曜の朝に、GitHub Actions でも同じテストが動きます。
 
 ## 配布アプリ（`/ZeroIchiba-Appshelf/`）と F Launcher（`/f-launcher/`）
 
@@ -53,7 +56,7 @@ python3 -m http.server 8000 --directory .site   # http://127.0.0.1:8000/ZeroIchi
 - 見本には操作の部品を置いていません。自動の入れかえは、見本そのものを押す（キーボードでも選べます）と止まり、もう一度押すと動きます。「動きを減らす」設定のときは止めた状態から始まり、F Launcher のページでは画面に見えていないときも止まります。上のカメラはパンチホールです。
 - F Launcher のページ（`/f-launcher/`）は、アプリそのもののホームページとしても使えるように、名前・ひとこと・ダウンロード（準備中で押せません）と大きな見本、「自分好みにデザイン」のカード、主な機能（名前だけ）、配布情報（対応OS：Android 4.4〜Android 17・バージョン：未公開・価格：無料）だけにしています。
 - 一覧から F Launcher のページへ移ると、アイコンと名前が F Launcher のページの見出しへつながって動きます（ページをまたぐ View Transitions）。
-- ファイル：`flauncher.css`（F Launcher と M3E の見た目。DroidHub のページでも部品を使います）、`apps.css`（一覧と、アプリを選んだときのテーマの切り替え）、`apps.js`（動き）。押せないダウンロードのボタンとバージョンは、公開するときに書きかえます。
+- ファイル（`docs/` の中）：`flauncher.css`（F Launcher と M3E の見た目。DroidHub のページでも部品を使います）、`apps.css`（一覧と、アプリを選んだときのテーマの切り替え）、`apps.js`（動き）。押せないダウンロードのボタンとバージョンは、公開するときに書きかえます。
 - 「動きを減らす」設定のときは、波や並びかえの動きをやめて、すぐに切り替えます。
 
 ## DroidHub（`/droidhub/`）
@@ -64,4 +67,4 @@ python3 -m http.server 8000 --directory .site   # http://127.0.0.1:8000/ZeroIchi
 - 一覧で DroidHub を選ぶと、行が下へのびて、情報（対応OS：Windows・価格・バージョン）・画面の見本・説明・DroidHub のページを開くボタンが出てきます。テーマは波で DroidHub の色に置きかわり、後ろには、深い緑の黒の背景に、端末のアイコン（M3E の形）・波のプログレスバー・起動ボタン・電池の輪などの形が浮かびます。
 - 画面の見本（文字は使わず、文字の場所は横線）は、ダウンロード → 検証 → インストールの進行、エミュレーターの起動と右の画面のパネル（端末の画面が映る）、メニュー（ドロワーとレール）の開閉が、それぞれ自動で切り替わります。見本を押すと止まり、もう一度押すと動きます。「動きを減らす」設定のときは止めた状態から始まります。
 - ページの内容：名前・ひとこと・ダウンロード（準備中で押せません）と画面の見本、「コマンドを打たずに、すべて GUI で」のカード、主な機能（名前だけ）、配布情報（対応OS：Windows・バージョン：未公開・価格：無料）。
-- ファイル：`droidhub.css`（DroidHub の色・画面の見本・世界）。動きは `apps.js` にまとめています。
+- ファイル（`docs/` の中）：`droidhub.css`（DroidHub の色・画面の見本・世界）。動きは `apps.js` にまとめています。
