@@ -52,7 +52,7 @@ python3 -m http.server 8000 --directory .site   # http://127.0.0.1:8000/ZeroIchi
 2. `shelf.css` に、その名前の `[data-tone]` の色を足します。扇の枚数が変わったら `--n` と `/04` も直します。
 3. 公開したら「ダウンロードは準備中」のボタンをリンクにし、バージョンを書きかえます。
 
-**Soniva と MverseXR のアイコンは仮のもの**（点の文字）です。本物は `docs/icons/` に置き、`<span class="icon is-temp" …>S</span>` の中を `<img src="…" alt="">` に置きかえます。Soniva の説明も仮の文です。
+**Soniva と MverseXR のアイコンは仮のもの**（点の文字）です。本物は `docs/icons/` に置き、`<span class="icon is-temp" …>S</span>` の中を `<img src="…" alt="">` に置きかえます。Soniva の説明は「YouTube Music の外部クライアント」だけにしてあり、あとで書き直します。
 
 ## F Launcher（`/f-launcher/`）
 

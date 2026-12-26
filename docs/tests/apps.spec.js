@@ -204,6 +204,10 @@ test('on phones, the fan is swiped card by card with a counter, and tapping a ca
   await mockNetwork(page);
   await ready(page, SHELF);
   await expectNoHorizontalOverflow(page);
+  // 下へスクロールしても、カードは上のバーの下を通る
+  await page.evaluate(() => scrollTo(0, 260));
+  expect(await page.evaluate(() => Boolean(document.elementFromPoint(195, 32).closest('.bar')))).toBe(true);
+  await page.evaluate(() => scrollTo(0, 0));
   const at = page.locator('#fanAt');
   const next = page.getByRole('button', {name: '次のアプリ'});
   await expect(at).toHaveText('01');

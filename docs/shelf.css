@@ -105,7 +105,7 @@ html[data-theme="dark"] .icon-moon,html:not([data-theme="dark"]) .icon-sun{displ
 .intro{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 40px;padding:36px 0 8px}
 .intro h1{font-size:clamp(46px,8vw,84px);line-height:1;font-weight:600;letter-spacing:-.055em}
 .intro p{max-width:20em;padding-bottom:4px;color:var(--ink-2)}
-.fan{display:flex;padding:40px calc(50% - var(--card-w) / 2) 56px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.fan{display:flex;padding:40px calc(50% - var(--card-w) / 2) 56px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;isolation:isolate}
 .fan::-webkit-scrollbar{display:none}
 .fan li{position:relative;flex:0 0 var(--card-w);margin-inline:6px;scroll-snap-align:center;view-timeline:--card inline;view-timeline-inset:calc(50% - var(--card-w) * 1.5)}
 .fan li:first-child{margin-left:0}
@@ -148,7 +148,7 @@ html.is-dealing .fan .card{animation:deal .9s var(--settle) calc(var(--i) * 60ms
 @keyframes deal{from{rotate:0deg;translate:calc(var(--k) * -240px) 60px;scale:.94}}
 
 /* 扇の下の操作: 前後・何枚目・見本を止める */
-.fan-tools{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:-26px}
+.fan-tools{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:4px;margin-top:-26px}
 .fan-tools .round{background:var(--card);box-shadow:var(--shadow)}
 .fan-tools .round:disabled{opacity:.4;cursor:default;box-shadow:none}
 .count{min-width:88px;font:900 24px/1 var(--dots);text-align:center;letter-spacing:.02em}
@@ -279,6 +279,12 @@ html[data-app="soniva"] .others .row .tag{color:#6b3324}
 .panel .dh-window{width:calc(100% - 28px)}
 .sheet{padding:6px 22px;border-radius:30px}
 .sheet li{font-size:16px}
+}
+
+@media(max-width:380px){
+.all .row{gap:12px;padding:12px}
+.all .row .icon{--s:48px}
+.all .row .get{min-width:0;padding:0 13px}
 }
 
 /* ===== アプリの開け閉め（View Transitions。波の形は shelf.js が作る） =====
