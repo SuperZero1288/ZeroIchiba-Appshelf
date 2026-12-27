@@ -1,7 +1,7 @@
 // ZERO — Appshelf の動き（/ZeroIchiba-Appshelf/）
 //   ・アプリを開く・閉じる: アドレスは #アプリの名前。上から波が通り、ページ全体がそのアプリの色に置きかわる
 //   ・カードの扇（スマホは指で送る）、見本を止めるボタン、Android / Windows の絞りこみ
-//   ・Soniva と MverseXR の見本: 点で描く絵
+//   ・Soniva と MverseXR の画面の見本の動き
 // F Launcher と DroidHub の見本の動きは apps.js（window.appDemos）にある。
 (() => {
   'use strict';
@@ -14,142 +14,47 @@
   const fan = $('.fan');
   const TITLE = document.title;
 
-  /* ---------- 点で描く絵 ---------- */
-  // paint(点の数, 時間の進み) が、1つずつの点の色と大きさを決める
-  const dots = (canvas, scene) => {
-    const context = canvas.getContext('2d');
-    let cols = 0;
-    let rows = 0;
-    let cell = 0;
-    let frame = 0;
-    let last = 0;
-    const draw = (delta) => {
-      if (!cols) return;
-      const {width, height} = canvas;
-      context.clearRect(0, 0, width, height);
-      const buckets = new Map();
-      scene.step(cols, rows, delta, (x, y, color, size) => {
-        if (size <= 0) return;
-        if (!buckets.has(color)) buckets.set(color, new Path2D());
-        const path = buckets.get(color);
-        const cx = (x + 0.5) * cell;
-        const cy = height - (rows - y - 0.5) * cell;
-        path.moveTo(cx + size * cell * 0.42, cy);
-        path.arc(cx, cy, size * cell * 0.42, 0, Math.PI * 2);
-      });
-      buckets.forEach((path, color) => { context.fillStyle = color; context.fill(path); });
+  /* ---------- 画面の見本 ---------- */
+  // Soniva: 曲が進み、終わると次の曲へ（色もその曲の色に変わる）。左のスマホは、ホームと検索を行き来する
+  const soniva = (host) => {
+    const song = $('.sn-progress i', host).animate({scale: ['0 1', '1 1']}, {duration: 8000, fill: 'both'});
+    let timer = 0;
+    song.pause();
+    song.currentTime = 3900;
+    song.onfinish = () => {
+      host.dataset.track = String((Number(host.dataset.track) + 1) % 4);
+      song.play();
     };
-    const loop = (now) => {
-      frame = requestAnimationFrame(loop);
-      if (now - last < 32) return;
-      draw(Math.min(0.06, (now - last) / 1000));
-      last = now;
-    };
-    const home = {
-      fit() {
-        const width = canvas.clientWidth;
-        const height = canvas.clientHeight;
-        if (!width || !height) return;
-        const scale = Math.min(2, devicePixelRatio || 1);
-        cols = Math.round(width / Math.max(9, Math.min(15, width / 32)));
-        canvas.width = Math.round(width * scale);
-        canvas.height = Math.round(height * scale);
-        cell = canvas.width / cols;
-        rows = Math.ceil(canvas.height / cell);
-        draw(0);
-      },
-      start() { if (!frame) { last = performance.now(); frame = requestAnimationFrame(loop); } },
-      stop() { cancelAnimationFrame(frame); frame = 0; },
-    };
-    new ResizeObserver(() => home.fit()).observe(canvas);
-    canvas.addEventListener('pointermove', (event) => {
-      const rect = canvas.getBoundingClientRect();
-      scene.touch?.((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
-    });
-    return home;
-  };
-  // Soniva: 点の水面。しずくが落ちると、波が左右へ広がる（カーソルや指でなでても動く）
-  const water = () => {
-    let level = [];
-    let speed = [];
-    let drop = null;
-    let wait = 0.4;
-    const poke = (at, force) => {
-      for (let index = -1; index <= 1; index += 1) if (speed[at + index] !== undefined) speed[at + index] += force * (index ? 0.6 : 1);
+    const turn = () => {
+      host.dataset.tab = host.dataset.tab === 'home' ? 'search' : 'home';
+      timer = setTimeout(turn, 5200);
     };
     return {
-      touch(x) { poke(Math.floor(x * level.length), -9); },
-      step(cols, rows, delta, dot) {
-        if (level.length !== cols) {
-          level = Array.from({length: cols}, (_, x) => Math.sin(x * 0.42) * 1.1 + Math.sin(x * 0.17 + 1) * 0.8);
-          speed = Array(cols).fill(0);
-        }
-        for (let count = 0; count < 3 && delta; count += 1) {
-          const part = delta / 3;
-          for (let x = 0; x < cols; x += 1) {
-            const left = level[x - 1] ?? level[x];
-            const right = level[x + 1] ?? level[x];
-            speed[x] += ((left + right - 2 * level[x]) * 90 - level[x] * 1.6 - speed[x] * 0.55) * part;
-          }
-          for (let x = 0; x < cols; x += 1) level[x] += speed[x] * part;
-        }
-        const base = rows * 0.46;
-        wait -= delta;
-        if (!drop && wait <= 0) drop = {x: 2 + Math.floor(Math.random() * (cols - 4)), y: -1, v: 6};
-        if (drop) {
-          drop.v += 42 * delta;
-          drop.y += drop.v * delta;
-          if (drop.y >= base + level[drop.x]) { poke(drop.x, 26); drop = null; wait = 1.1 + Math.random() * 1.6; }
-        }
-        for (let x = 0; x < cols; x += 1) {
-          const top = base + Math.max(-base + 1, Math.min(rows * 0.4, level[x]));
-          for (let y = 0; y < rows; y += 1) {
-            const depth = y - top;
-            if (drop && drop.x === x && Math.abs(y - drop.y) < 0.8) dot(x, y, '#fdf0e7', 1);
-            else if (depth < -0.5) dot(x, y, '#df5c3b', 0.5);
-            else if (depth < 0.7) dot(x, y, '#fdf0e7', 1);
-            else dot(x, y, depth < rows * 0.2 ? '#0c7a7c' : '#075c63', 1);
-          }
-        }
-      },
+      start() { if (timer) return; host.classList.remove('is-paused'); song.play(); timer = setTimeout(turn, 5200); },
+      stop() { clearTimeout(timer); timer = 0; song.pause(); host.classList.add('is-paused'); },
     };
   };
-  // MverseXR: 右目と左目の2つのレンズ。同じ景色が、少しだけずれて映る（カーソルの方を向く）
-  const lenses = () => {
-    let time = 0;
-    let look = 0;
-    let aim = null;
+  // MverseXR: ヘッドセットがつながり、ランタイム、VR アプリの順に動き出す。そのたびに「最近の動き」の上に1行入る
+  const mversexr = (host) => {
+    const WAITS = [1900, 1600, 1600, 4200];
+    const log = $('.mv-log', host);
+    let timer = 0;
+    const wait = () => { timer = setTimeout(next, WAITS[Number(host.dataset.step)]); };
+    const next = () => {
+      host.dataset.step = String((Number(host.dataset.step) + 1) % 4);
+      log.prepend(log.lastElementChild);
+      if (!reduced.matches) [...log.children].forEach((row, index) => row.animate({translate: ['0 -100%', '0 0'], opacity: [index ? 1 : 0, 1]}, {duration: 420, easing: 'cubic-bezier(.2,0,0,1)'}));
+      wait();
+    };
     return {
-      touch(x) { aim = (x - 0.5) * 1.6; },
-      step(cols, rows, delta, dot) {
-        time += delta;
-        look += ((aim ?? Math.sin(time * 0.45) * 0.55) - look) * Math.min(1, delta * 3);
-        const radius = Math.min(cols * 0.225, rows * 0.36);
-        const middle = (rows - 1) / 2;
-        for (let y = 0; y < rows; y += 1) {
-          for (let x = 0; x < cols; x += 1) {
-            const eye = x < cols / 2 ? -1 : 1;
-            const u = (x - ((cols - 1) / 2 + eye * cols * 0.24)) / radius;
-            const v = (y - middle) / (radius * 1.12);
-            const edge = Math.pow(Math.abs(u), 2.6) + Math.pow(Math.abs(v), 2.6);
-            if (edge > 1) { dot(x, y, '#3a52f2', 0.42); continue; }
-            const sun = Math.hypot(u + look * 0.7 + eye * 0.09, (v + 0.24) * 1.12);
-            const ground = v - 0.22;
-            if (ground > 0) {
-              // 地面: 手前へ流れてくる帯。遠いほど細かい
-              const band = Math.sin(3.2 / (ground + 0.16) + time * 3.4);
-              dot(x, y, '#ffffff', 0.34 + 0.62 * Math.max(0, band));
-            } else if (sun < 0.42) dot(x, y, '#ffe14d', 1);
-            else dot(x, y, '#8fa0ff', 0.5);
-          }
-        }
-      },
+      start() { if (!timer) wait(); },
+      stop() { clearTimeout(timer); timer = 0; },
     };
   };
 
   /* ---------- アプリ ---------- */
   const {showcase, dhShowcase} = window.appDemos;
-  const MAKERS = {phone: showcase, window: dhShowcase, water: (canvas) => dots(canvas, water()), lenses: (canvas) => dots(canvas, lenses())};
+  const MAKERS = {phone: showcase, window: dhShowcase, soniva, mversexr};
   const APPS = $$('.app').map((page) => {
     const card = $(`.fan [href="#${page.id}"]`);
     const demo = $('[data-demo]', card);
@@ -199,10 +104,10 @@
     document.title = id ? `${byId(id).name} — Appshelf` : TITLE;
     $('.brand').setAttribute('aria-label', id ? 'Appshelf の一覧へ戻る' : 'Appshelf');
     scrollTo({top: id ? 0 : storeTop, behavior: 'instant'});
-    APPS.forEach((app) => app.home.fit?.());
     $('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
   };
 
+  const waveColor = (card) => { const style = getComputedStyle(card); return style.getPropertyValue('--t-wave') || style.getPropertyValue('--t-accent'); };
   // 波: 新しい画面を波の形に切りぬいて動かす。開くときは上から下へ、閉じるときは下から上へ
   const wave = (up) => {
     const width = innerWidth;
@@ -271,7 +176,7 @@
     const withPanel = Boolean((after ? link : back)?.matches('.card'));
     if (after) nameLink(link); else namePage(before, withPanel);
     root.dataset.wave = after ? 'down' : 'up';
-    root.style.setProperty('--wave-color', getComputedStyle((after || before).card).getPropertyValue('--t-accent'));
+    root.style.setProperty('--wave-color', waveColor((after || before).card));
     const transition = document.startViewTransition(() => {
       unname();
       update();

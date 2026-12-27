@@ -1,0 +1,72 @@
+/* MverseXR — PC VR をスタンドアロンのヘッドセットへ送る Windows アプリ。MverseXR のスクリーンショットと同じ色・並びでそろえた、画面の見本。
+   白と黒だけの画面。文字は使わず、文字の場所は横線（.line）で表す。
+   data-step: 0 待機中 → 1 ヘッドセットがつながる → 2 ランタイムが動く → 3 VR アプリが動く。
+   大きさは、ウィンドウの幅を 100 とした割合（cqi）。動きは shelf.js。 */
+
+.mv-window{
+--mv-bg:#0d0d0d;
+--mv-card:#1a1a1a;
+--mv-high:#242424;
+--mv-line:#282828;
+--mv-ink:#f2f2f2;
+--mv-mid:#a6a6a6;
+--mv-dim:#6b6b6b;
+position:relative;display:flex;flex-direction:column;aspect-ratio:920 / 600;overflow:hidden;background:var(--mv-bg);color:var(--mv-ink);border-radius:clamp(8px,1.1vw,14px);box-shadow:0 0 0 1px #303030,0 24px 60px rgb(0 0 0 / .5);container-type:inline-size}
+/* cqi は、このウィンドウ自身には使えない（外の幅が基準になる）ので、間隔は中の部品に付ける */
+.mv-window>*{flex:none;margin:0 2.2cqi 1.8cqi}
+.mv-window svg{flex:none;width:1.9cqi;height:1.9cqi}
+.mv-window .line{display:block;flex:none;width:calc(var(--w) * 1cqi);height:calc(var(--h,1.1) * 1cqi);background:var(--mv-ink);border-radius:99px;transition:background-color .5s,width .5s var(--settle)}
+.mv-window .line.is-mid{background:var(--mv-mid)}
+.mv-window .line.is-dim{background:var(--mv-dim)}
+
+/* 上のバー: ロゴ・タブ・最小化と閉じる */
+.mv-window>.mv-title{position:relative;display:flex;align-items:center;gap:2cqi;height:5.8cqi;margin-bottom:.8cqi}
+.mv-brand{display:flex;align-items:center;gap:.7cqi;margin-right:auto}
+.mv-window .mv-brand svg{width:2.2cqi}
+.mv-lamp{--on:var(--mv-dim);width:.9cqi;height:.9cqi;margin-left:.5cqi;background:var(--on);border-radius:50%;transition:background-color .5s}
+.mv-tabs{position:absolute;left:50%;display:flex;padding:.4cqi;background:var(--mv-card);border-radius:99px;translate:-50% 0}
+.mv-tab{display:grid;place-items:center;width:8.2cqi;height:3cqi;border-radius:99px}
+.mv-tab:first-child{background:var(--mv-high)}
+.mv-tab:not(:first-child) .line{background:var(--mv-mid)}
+.mv-title>svg{color:var(--mv-mid)}
+
+.mv-window>.mv-hello{display:grid;gap:1.4cqi;margin-bottom:2.2cqi}
+.mv-card{display:block;padding:0 2.2cqi;background:var(--mv-card);border-radius:2cqi}
+
+/* つながるまでの3つの段階。--on がその段階の明るさで、動き出すと白くともり、光が1回広がる */
+.mv-steps{display:grid;grid-template-columns:auto 2cqi auto 2cqi auto;align-items:center;justify-content:space-between;padding:2.6cqi 14cqi 2.8cqi .8cqi;border-bottom:1px solid var(--mv-line)}
+.mv-step{--on:var(--mv-dim);display:flex;align-items:center;gap:1cqi}
+.mv-link{--on:var(--mv-line);height:1px;background:var(--on);transition:background-color .5s}
+.mv-window[data-step="0"] .mv-step[data-k="2"]{--on:var(--mv-mid)}
+.mv-window:not([data-step="0"]) :is([data-k="1"],.mv-lamp),
+.mv-window:is([data-step="2"],[data-step="3"]) [data-k="2"],
+.mv-window[data-step="3"] [data-k="3"]{--on:var(--mv-ink)}
+.mv-stack{display:grid;gap:1.1cqi}
+.mv-step .line:last-child{background:var(--on)}
+.mv-dot{display:grid;place-items:center;width:2.4cqi;height:2.4cqi;background:var(--mv-high);border-radius:50%}
+.mv-dot::before,.mv-dot::after{content:"";grid-area:1/1;width:1cqi;height:1cqi;background:var(--on);border-radius:50%;transition:background-color .5s}
+.mv-dot::after{opacity:0}
+.mv-window[data-step="1"] [data-k="1"] .mv-dot::after,
+.mv-window[data-step="2"] [data-k="2"] .mv-dot::after,
+.mv-window[data-step="3"] [data-k="3"] .mv-dot::after{animation:mvPing 1s ease-out}
+@keyframes mvPing{from{opacity:.6;scale:1}to{opacity:0;scale:4.4}}
+.mv-foot{display:flex;align-items:center;gap:.9cqi;padding-block:1.9cqi}
+.mv-foot>.line{margin-right:auto}
+.mv-btn{display:flex;align-items:center;gap:.8cqi;height:3.9cqi;padding:0 1.6cqi;background:var(--mv-high);border-radius:1.3cqi;transition:background-color .4s,color .4s}
+.mv-btn.is-main{padding-inline:2.6cqi;background:var(--mv-ink);color:var(--mv-bg)}
+.mv-btn .line{background:currentColor}
+/* ランタイムが動いているあいだは、白いボタンが控えめになる */
+.mv-window:is([data-step="2"],[data-step="3"]) .is-main{background:var(--mv-high);color:var(--mv-ink)}
+
+/* 最近の動き（新しいものが上に入る）と、現在の構成 */
+.mv-pair{display:grid;grid-template-columns:1.38fr 1fr;gap:1.8cqi}
+.mv-pair .mv-card{padding-bottom:1cqi;overflow:hidden}
+.mv-head{display:flex;align-items:center;gap:.7cqi;height:5.4cqi}
+.mv-head .line:first-child{margin-right:auto}
+.mv-head svg{color:var(--mv-mid)}
+.mv-log{display:block}
+.mv-row{display:flex;align-items:center;gap:1cqi;height:4.45cqi;border-top:1px solid var(--mv-line)}
+.mv-log .mv-row:first-child,.mv-head+.mv-row{border-color:transparent}
+.mv-log svg{color:var(--mv-dim)}
+.mv-log .line{background:#bdbdbd}
+.mv-row .line.is-dim{margin-right:auto}

@@ -2,7 +2,7 @@
    店先は、うすい灰色の地に白いカード。4枚のアプリのカードが扇のように並び、下に一覧がある。
    アプリを開くと、上から波が通り、ページ全体がそのアプリの色（--t-*）に置きかわる（動きは shelf.js）。
    色はアプリごとに [data-tone] にまとめてあり、カード・一覧・アプリのページの3か所で同じものを使う。
-   F Launcher と DroidHub の見本は flauncher.css と droidhub.css のものを使う。 */
+   画面の見本は、アプリごとの CSS（flauncher.css・droidhub.css・soniva.css・mversexr.css）にある。 */
 
 /* ===== 色 ===== */
 :root{
@@ -42,8 +42,10 @@ color-scheme:dark;
 /* アプリごとの色。カードと一覧では、そのアプリの部品だけに使う */
 [data-tone="f-launcher"],html[data-app="f-launcher"]{--t-bg:#000;--t-card:#1c1c1e;--t-ink:#e5e2e3;--t-ink-2:#c7c5d0;--t-line:#38383a;--t-accent:#d1ddfa;--t-on:#2b3448}
 [data-tone="droidhub"],html[data-app="droidhub"]{--t-bg:#0f1513;--t-card:#1b211f;--t-ink:#dee4e0;--t-ink-2:#b5c4bd;--t-line:#303634;--t-accent:#5bdbae;--t-on:#00382b}
-[data-tone="soniva"],html[data-app="soniva"]{--t-bg:#f2704f;--t-card:#fdf0e7;--t-ink:#200c06;--t-ink-2:#45190d;--t-line:rgb(32 12 6 / .16);--t-accent:#200c06;--t-on:#fdf0e7}
-[data-tone="mversexr"],html[data-app="mversexr"]{--t-bg:#1c36e8;--t-card:#1329c4;--t-ink:#fff;--t-ink-2:#d5dbff;--t-line:rgb(255 255 255 / .2);--t-accent:#ffe14d;--t-on:#14207a}
+/* Soniva: 紫がかった黒に、うすい紫。カードの面だけは、アイコンの紫から始める */
+[data-tone="soniva"],html[data-app="soniva"]{--t-bg:#15121a;--t-card:#211d25;--t-ink:#ece6f0;--t-ink-2:#c3bac9;--t-line:#37313d;--t-accent:#d1bbff;--t-on:#332270;--t-face:linear-gradient(#4c388a,#352b52 46%,#1d1824)}
+/* MverseXR: 白と黒だけ。波の帯は、白い店先でも見えるように灰色にする */
+[data-tone="mversexr"],html[data-app="mversexr"]{--t-bg:#0d0d0d;--t-card:#1a1a1a;--t-ink:#f2f2f2;--t-ink-2:#a6a6a6;--t-line:#2b2b2b;--t-accent:#f2f2f2;--t-on:#0d0d0d;--t-wave:#8c8c8c;--t-face:linear-gradient(#333,#1f1f1f)}
 html[data-app]{
 --bg:var(--t-bg);
 --card:var(--t-card);
@@ -56,9 +58,6 @@ html[data-app]{
 --shadow:none;
 color-scheme:dark;
 }
-html[data-app="soniva"]{color-scheme:light}
-/* カードの面と地で文字の色が変わらないように、面の上の文字は別に決める */
-html[data-app="soniva"] .sheet{--ink-2:#6b3324}
 
 /* ===== 土台 ===== */
 *,*::before,*::after{box-sizing:border-box}
@@ -110,7 +109,7 @@ html[data-theme="dark"] .icon-moon,html:not([data-theme="dark"]) .icon-sun{displ
 .fan li{position:relative;flex:0 0 var(--card-w);margin-inline:6px;scroll-snap-align:center;view-timeline:--card inline;view-timeline-inset:calc(50% - var(--card-w) * 1.5)}
 .fan li:first-child{margin-left:0}
 .fan li:last-child{margin-right:0}
-.card{position:relative;display:flex;flex-direction:column;aspect-ratio:1 / 1.38;padding:22px 22px 0;overflow:hidden;background:var(--t-bg);color:var(--t-ink);border-radius:36px;corner-shape:superellipse(1.4);box-shadow:0 1px 2px rgb(18 26 30 / .12),0 28px 48px -22px rgb(18 26 30 / .45);transform-origin:50% 120%;transition:box-shadow .3s}
+.card{position:relative;display:flex;flex-direction:column;aspect-ratio:1 / 1.38;padding:22px 22px 0;overflow:hidden;background:var(--t-face,var(--t-bg));color:var(--t-ink);border-radius:36px;corner-shape:superellipse(1.4);box-shadow:0 1px 2px rgb(18 26 30 / .12),0 28px 48px -22px rgb(18 26 30 / .45);transform-origin:50% 120%;transition:box-shadow .3s}
 html[data-theme="dark"] .card{box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1),0 28px 48px -22px #000}
 .card:focus-visible{outline-offset:5px}
 .card .name{width:fit-content;margin-top:16px;font-size:25px;line-height:1.2;font-weight:600;letter-spacing:-.03em}
@@ -118,8 +117,11 @@ html[data-theme="dark"] .card{box-shadow:inset 0 0 0 1px rgb(255 255 255 / .1),0
 .art{position:relative;flex:1;min-height:0;margin:20px -22px 0}
 /* 見本: カードでは上の部分だけを見せる */
 .art .fl-phone{--phone-w:calc(var(--card-w) * .66);position:absolute;left:50%;top:0;translate:-50% 0}
-.art .dh-window{position:absolute;left:22px;top:0;width:calc(var(--card-w) * 1.24)}
-.dot-field{position:absolute;inset:0;display:block;width:100%;height:100%}
+.art :is(.dh-window,.mv-window){position:absolute;left:22px;top:0;width:calc(var(--card-w) * 1.24)}
+.art .sn-stage::before{-webkit-mask:linear-gradient(transparent,#000 60%);mask:linear-gradient(transparent,#000 60%)}
+.art .sn-phone{--w:47cqi;top:0;translate:0 0}
+.art .sn-phone.is-left{right:47cqi;top:26px}
+.art .sn-phone.is-right{left:46cqi}
 /* スマホ: 指で送ると、カードが扇の形に回る（真ん中のカードがいちばん上） */
 @media(prefers-reduced-motion:no-preference){
 @supports((animation-timeline:view()) and (animation-range:entry)){
@@ -191,14 +193,10 @@ html[data-app] .row:hover .get{background:var(--cta);color:var(--on-cta)}
 .icon svg{width:52%;height:52%}
 .icon.is-round{border-radius:50%}
 .icon.is-cookie{clip-path:var(--shape-cookie9)}
-/* Soniva と MverseXR は仮のアイコン（本物が来たら <img> に置きかえる） */
-.icon.is-temp{border-radius:27%;background:var(--temp);color:var(--on-temp);font:900 calc(var(--s,60px) * .62)/1 var(--dots)}
-@supports(corner-shape:squircle){.icon.is-temp{border-radius:50%;corner-shape:superellipse(1.7)}}
-.icon img{width:100%;height:100%;border-radius:inherit}
-[data-tone="soniva"] .is-temp,.is-temp[data-tone="soniva"]{--temp:#fdf0e7;--on-temp:#c33c1b}
-[data-tone="mversexr"] .is-temp,.is-temp[data-tone="mversexr"]{--temp:#fff;--on-temp:#1c36e8}
-.row[data-tone="soniva"] .is-temp{--temp:#f2704f;--on-temp:#200c06}
-.row[data-tone="mversexr"] .is-temp{--temp:#1c36e8;--on-temp:#fff}
+/* 画像のアイコン（icons/）。黒いアイコンが黒い面にとけないように、うすいふちを付ける */
+.icon:has(img){background:none;overflow:hidden}
+.icon img{grid-area:1/1;display:block;width:100%;height:100%}
+.icon.is-tile{border-radius:24%;box-shadow:0 0 0 1px rgb(255 255 255 / .16)}
 
 /* ===== アプリのページ ===== */
 /* #アプリ で直接開いたときに、ブラウザがページの上までスクロールするようにする */
@@ -226,9 +224,8 @@ html[data-app] .row:hover .get{background:var(--cta);color:var(--on-cta)}
 .facts dd{margin-top:2px;font-size:17px;line-height:1.4;font-weight:600}
 .panel{position:relative;display:grid;place-items:center;height:clamp(420px,72vh,660px);overflow:hidden;background:var(--card);border-radius:44px;corner-shape:superellipse(1.4)}
 .panel .fl-phone{--phone-w:min(264px,calc((clamp(420px,72vh,660px) - 48px) * .45))}
-.panel .dh-window{width:calc(100% - 48px)}
+.panel :is(.dh-window,.mv-window){width:calc(100% - 48px)}
 .panel .round{position:absolute;right:14px;bottom:14px;z-index:2;background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-html[data-app] .panel[data-dots]{background:var(--t-bg);box-shadow:inset 0 0 0 1px var(--line)}
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);gap:20px 56px;padding:88px 0 0}
 .about-text p{margin-top:14px;max-width:32em;line-height:1.85}
 .about-text p+p{color:var(--ink-2);font-size:14.5px}
@@ -240,7 +237,24 @@ html[data-app] .panel[data-dots]{background:var(--t-bg);box-shadow:inset 0 0 0 1
 .others .rows{grid-template-columns:repeat(3,minmax(0,1fr))}
 .others .row{grid-template-columns:auto minmax(0,1fr);gap:14px;padding:14px;color:var(--ink);box-shadow:none;border-radius:26px}
 .others .icon{--s:52px}
-html[data-app="soniva"] .others .row .tag{color:#6b3324}
+
+/* ===== Soniva と MverseXR のページだけの形（それぞれの画面の部品に合わせる） ===== */
+/* Soniva: 上から紫がおりてくる。見出しはうすい紫、情報は設定の画面のような丸い面 */
+html[data-app="soniva"] body{background:linear-gradient(#352d4b,transparent 460px),linear-gradient(transparent calc(100% - 380px),#342d4a) var(--bg)}
+html[data-app="soniva"] .bar{background:color-mix(in srgb,#2b253b 72%,transparent)}
+[data-tone="soniva"] :is(.name,h1){font-family:'Roboto',var(--sans);font-weight:700;letter-spacing:-.025em}
+#soniva h2{color:var(--t-accent)}
+#soniva .facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:420px;padding:0;border:0}
+#soniva .facts div{padding:14px 16px;background:var(--card);border:0;border-radius:22px}
+/* MverseXR: 角の小さい面。情報は「現在の構成」、できることは「最近の動き」と同じ並び */
+html[data-app="mversexr"] :is(.panel,.sheet,.row){border-radius:22px;corner-shape:round}
+#mversexr .pill{border-radius:14px}
+#mversexr .facts{grid-template-columns:1fr;max-width:380px;padding:6px 20px;background:var(--card);border-radius:22px}
+#mversexr .facts div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border:0;border-top:1px solid var(--line)}
+#mversexr .facts div:first-child{border:0}
+#mversexr .facts :is(dt,dd){margin:0;font-size:15px;line-height:1.5}
+#mversexr .sheet li{display:flex;gap:12px;font-size:16px}
+#mversexr .sheet li::before{content:"";flex:none;width:7px;height:12px;margin:4px 4px 0 3px;border:solid var(--ink-2);border-width:0 2px 2px 0;rotate:40deg}
 /* 開いたときに、文章が下から順に出てくる */
 @media(prefers-reduced-motion:no-preference){
 .app .rise{animation:rise .6s var(--settle) calc(.22s + var(--n,0) * 60ms) backwards}
@@ -274,9 +288,9 @@ html[data-app="soniva"] .others .row .tag{color:#6b3324}
 .facts div{padding:0 0 0 16px}
 .facts dd{font-size:15px}
 .panel{height:auto;min-height:340px;padding:28px 0;border-radius:36px}
-.panel[data-dots]{height:420px;padding:0}
+.panel[data-fill]{height:424px;padding:0}
 .panel .fl-phone{--phone-w:min(62vw,250px)}
-.panel .dh-window{width:calc(100% - 28px)}
+.panel :is(.dh-window,.mv-window){width:calc(100% - 28px)}
 .sheet{padding:6px 22px;border-radius:30px}
 .sheet li{font-size:16px}
 }

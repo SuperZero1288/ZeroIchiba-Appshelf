@@ -9,6 +9,8 @@
 | `docs/index.html`・`docs/shelf.css`・`docs/shelf.js` | 店先とアプリごとのページ（見た目と動き） |
 | `docs/apps.js` | F Launcher・DroidHub の見本と、それぞれのページの動き |
 | `docs/flauncher.css`・`docs/droidhub.css` | F Launcher・DroidHub の見た目（Appshelf の見本と、各アプリのページの両方で使います） |
+| `docs/soniva.css`・`docs/mversexr.css` | Soniva・MverseXR の画面の見本の見た目（動きは `shelf.js`） |
+| `docs/icons/` | Soniva・MverseXR のアイコン |
 | `docs/404.html` | `/ZeroIchiba-Appshelf/` の中にないページを開いたときの表示（本体の 404 と同じ） |
 | `docs/tests/` | 自動テスト（Playwright） |
 
@@ -42,7 +44,7 @@ python3 -m http.server 8000 --directory .site   # http://127.0.0.1:8000/ZeroIchi
 - 店先：うすい灰色の地に白いカード。4枚のアプリのカードが扇のように並びます。広い画面では4枚とも見えて、カーソルを乗せたカードが持ち上がり、となりが場所をゆずります。1100px より狭い画面では、指で1枚ずつ送ります（下に `01/04` と前後のボタン）。その下の「すべてのアプリ」は、すべて・Android・Windows で絞りこめます。
 - アプリを開くと、上から波が通り、ページ全体がそのアプリの色に置きかわります。閉じるときは下から上へ波が戻ります。押したカードは見本の面へ、アイコンと名前は見出しへつながって動きます（View Transitions）。閉じると、店先の同じ場所と、押したカードや行へ戻ります。Esc でも閉じます。
 - 色はアプリごとに `shelf.css` の `[data-tone]` にまとめています。カード・一覧・アプリのページで同じ色を使います。
-- 見本：F Launcher と DroidHub は、それぞれのページと同じ画面の見本です。Soniva は点の水面、MverseXR は左右のレンズを点で描いています（`shelf.js`。なでると動きます）。1つの見本を、カードとアプリのページのあいだで移して使います。止めるボタンは、すべての見本に効きます。
+- 見本：F Launcher と DroidHub は、それぞれのページと同じ画面の見本です。Soniva と MverseXR は、アプリのスクリーンショットと同じ色・並びで作った画面の見本です。どれも文字は使わず、文字の場所は横線にしています。Soniva は曲が終わると次の曲に進んで色が変わり、左のスマホはホームと検索を行き来します。MverseXR はヘッドセット・ランタイム・VR アプリの順に動き出します。1つの見本を、カードとアプリのページのあいだで移して使います。止めるボタンは、すべての見本に効きます。
 - 店先はライトで始まり、右上のボタンでダークにできます（この端末に保存）。アプリのページは、いつもそのアプリの色です。
 - 「動きを減らす」設定のときは、波や扇の動きをやめてすぐに切り替え、見本は止めた状態から始まります。
 
@@ -52,7 +54,7 @@ python3 -m http.server 8000 --directory .site   # http://127.0.0.1:8000/ZeroIchi
 2. `shelf.css` に、その名前の `[data-tone]` の色を足します。扇の枚数が変わったら `--n` と `/04` も直します。
 3. 公開したら「ダウンロードは準備中」のボタンをリンクにし、バージョンを書きかえます。
 
-**Soniva と MverseXR のアイコンは仮のもの**（点の文字）です。本物は `docs/icons/` に置き、`<span class="icon is-temp" …>S</span>` の中を `<img src="…" alt="">` に置きかえます。Soniva の説明は「YouTube Music の外部クライアント」だけにしてあり、あとで書き直します。
+**Soniva と MverseXR のアイコン**（`docs/icons/`）は、スクリーンショットに写っていたものを SVG で描き直したものです。元の画像があれば、同じ場所に置いて `docs/index.html` の `src` を書きかえます。Soniva の説明は「YouTube Music の外部クライアント」だけにしてあり、あとで書き直します。
 
 ## F Launcher（`/f-launcher/`）
 

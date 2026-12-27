@@ -53,8 +53,8 @@ const SHELF = '/ZeroIchiba-Appshelf/';
 const WORLDS = {
   'f-launcher': {name: 'F Launcher', color: 'rgb(0, 0, 0)', facts: ['Android 4.4〜17', '無料', '未公開'], site: '/f-launcher/'},
   droidhub: {name: 'DroidHub', color: 'rgb(15, 21, 19)', facts: ['Windows', '無料', '未公開'], site: '/droidhub/'},
-  soniva: {name: 'Soniva', color: 'rgb(242, 112, 79)', facts: ['Android', '未定', '未公開']},
-  mversexr: {name: 'MverseXR', color: 'rgb(28, 54, 232)', facts: ['Windows 11', '無料', '未公開']},
+  soniva: {name: 'Soniva', color: 'rgb(21, 18, 26)', facts: ['Android', '未定', '未公開']},
+  mversexr: {name: 'MverseXR', color: 'rgb(13, 13, 13)', facts: ['Windows 11', '無料', '未公開']},
 };
 const surface = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 // 波が終わって、次の操作ができるまで待つ
@@ -71,6 +71,10 @@ test('the right menu opens the store, which shows all four apps as cards and as 
   await expect(page.locator('.fan .name')).toHaveText(names);
   await expect(page.locator('.all .name')).toHaveText(names);
   await expect(page.locator('.app:visible')).toHaveCount(0);
+  // Soniva と MverseXR のアイコンの画像が読み込めている
+  const icons = page.locator('#store .icon img');
+  await expect(icons).toHaveCount(4);
+  expect(await icons.evaluateAll((images) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true);
   // 見本の中には文字を使わない
   expect(await page.locator('[data-demo]').evaluateAll((demos) => demos.map((demo) => demo.textContent.trim()).join(''))).toBe('');
   expect(await audit(page)).toEqual([]);
@@ -249,20 +253,26 @@ test('the previews move by themselves and one button stops them everywhere', asy
   await mockNetwork(page);
   await ready(page, SHELF);
   const phone = page.locator('[data-demo="phone"]');
-  const picture = (kind) => page.locator(`[data-demo="${kind}"]`).evaluate((canvas) => canvas.toDataURL());
+  const soniva = page.locator('[data-demo="soniva"]');
+  const mverse = page.locator('[data-demo="mversexr"]');
+  const song = () => soniva.locator('.sn-progress i').evaluate((bar) => getComputedStyle(bar).scale);
   await expect.poll(() => phone.evaluate((element) => element.querySelector('.fl-space').dataset.template), {timeout: 8000}).not.toBe('deck');
-  const water = await picture('water');
-  await expect.poll(() => picture('water')).not.toBe(water);
+  // Soniva: 曲が終わると次の曲へ進み、色も変わる。MverseXR: ヘッドセットから順につながる
+  const color = () => soniva.evaluate((stage) => getComputedStyle(stage).getPropertyValue('--c1'));
+  const first = await color();
+  await expect(soniva).not.toHaveAttribute('data-track', '0', {timeout: 9000});
+  await expect.poll(color).not.toBe(first);
+  await expect(mverse).not.toHaveAttribute('data-step', '0', {timeout: 6000});
   await page.locator('.fan-tools').getByRole('button', {name: '見本を止める'}).click();
-  const still = [await picture('water'), await picture('lenses')];
-  await page.waitForTimeout(400);
-  expect([await picture('water'), await picture('lenses')]).toEqual(still);
+  const state = async () => [await song(), await soniva.getAttribute('data-tab'), await mverse.getAttribute('data-step')];
+  const still = await state();
+  await page.waitForTimeout(2000);
+  expect(await state()).toEqual(still);
   // 止めたまま、アプリのページへ引きつがれる
   await page.locator('.card[href="#soniva"]').click();
   await settled(page);
   await page.locator('#soniva').getByRole('button', {name: '見本を動かす'}).click();
-  const moving = await picture('water');
-  await expect.poll(() => picture('water')).not.toBe(moving);
+  await expect.poll(song).not.toBe(still[0]);
 });
 
 test('with reduced motion, apps open at once without the wave and the previews start paused', async ({page}) => {
