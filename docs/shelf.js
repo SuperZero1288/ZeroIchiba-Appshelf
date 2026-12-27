@@ -285,6 +285,10 @@
   syncTheme();
 
   /* ---------- ほかのページとの行き来 ---------- */
+  // 戻る先のトップページ: ガジェット向けのページから来たときは /g/
+  let home = '/v/';
+  try { if (sessionStorage.getItem('zero-home') === 'g') home = '/g/'; } catch {}
+  $$('a[data-home]').forEach((link) => { link.href = home + (link.dataset.home ? `#${link.dataset.home}` : ''); });
   addEventListener('pageshow', (event) => { if (event.persisted) { unname(); syncDemos(); } });
   // ページがふわっと入れかわるときは、カードの登場は重ねない
   addEventListener('pagereveal', (event) => { if (event.viewTransition) root.classList.remove('is-entering'); });

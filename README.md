@@ -18,8 +18,6 @@
 
 前の `/apps/` を開いた人は、本体のリポジトリにある転送ページからここへ移ります。
 
-本体のリポジトリに残っている前のページ（`/f-launcher/`・`/droidhub/`）も、`apps.js`・`flauncher.css`・`droidhub.css` を読み込んでいます。2つのページを消すまでは、ページ用の部分も残しておきます。
-
 ## 公開のしくみ
 
 - Settings → Pages で `main` の `/docs` を選んでいます。`main` に入れると、GitHub Pages が `https://superzero1288.github.io/ZeroIchiba-Appshelf/` に公開します。リポジトリの名前がそのままアドレスになるので、名前は変えないでください。

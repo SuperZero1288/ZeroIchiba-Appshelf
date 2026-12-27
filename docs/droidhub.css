@@ -2,18 +2,16 @@
    色:   Material Color Utilities（Google の公式ライブラリ）で、DroidHub の画面に合う元の色 #00876f から作った
          ダークテーマ（SchemeTonalSpot）。ボタンやタイトルのミント色だけは、DroidHub の画面から取った少し鮮やかな色。
    形:   アイコンの後ろは M3E のクッキーの形。進み具合は M3E の波の形のプログレスバー。
-   部品・文字・角丸・動きは、F Launcher と同じ Material 3 のもの（flauncher.css）を使う。 */
+   角丸と動きは、F Launcher と同じ Material 3 のもの（flauncher.css）を使う。 */
 
 :root{
 --dh-primary:#5bdbae;
 --dh-on-primary:#00382c;
 --dh-primary-container:#005141;
 --dh-on-primary-container:#6fe3b9;
---dh-secondary:#b2ccc2;
 --dh-secondary-container:#344c44;
 --dh-on-secondary-container:#cde9de;
 --dh-surface:#0f1513;
---dh-surface-container-lowest:#090f0d;
 --dh-surface-container-low:#171d1b;
 --dh-surface-container:#1b211f;
 --dh-surface-container-high:#252b29;
@@ -26,50 +24,9 @@
 /* 波の形（1つ分）。プログレスバーの線をこの形でくりぬく */
 --dh-wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 8'%3E%3Cpath d='M0 4Q5 .9 10 4T20 4' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E")
 }
-/* DroidHub のページでは、Material 3 の色のトークンを DroidHub の色にする */
-html.dh-theme{
---md-sys-color-primary:var(--dh-primary);
---md-sys-color-on-primary:var(--dh-on-primary);
---md-sys-color-primary-container:var(--dh-primary-container);
---md-sys-color-on-primary-container:var(--dh-on-primary-container);
---md-sys-color-secondary:var(--dh-secondary);
---md-sys-color-on-secondary:#1d352e;
---md-sys-color-secondary-container:var(--dh-secondary-container);
---md-sys-color-on-secondary-container:var(--dh-on-secondary-container);
---md-sys-color-tertiary:#a9cbe3;
---md-sys-color-tertiary-container:#294a5e;
---md-sys-color-on-tertiary-container:#c5e7ff;
---md-sys-color-surface:var(--dh-surface);
---md-sys-color-surface-container-lowest:var(--dh-surface-container-lowest);
---md-sys-color-surface-container-low:var(--dh-surface-container-low);
---md-sys-color-surface-container:var(--dh-surface-container);
---md-sys-color-surface-container-high:var(--dh-surface-container-high);
---md-sys-color-surface-container-highest:var(--dh-surface-container-highest);
---md-sys-color-on-surface:var(--dh-on-surface);
---md-sys-color-on-surface-variant:var(--dh-on-surface-variant);
---md-sys-color-outline:var(--dh-outline);
---md-sys-color-outline-variant:var(--dh-outline-variant);
---md-sys-color-inverse-surface:#dee4e0;
---md-sys-color-inverse-on-surface:#2b322f;
---md-sys-color-primary-fixed:#a2f2da;
---md-sys-color-on-primary-fixed:#002019;
---md-sys-color-on-primary-fixed-variant:var(--dh-primary-container)
-}
-
-/* ===== ページの切り替え（一覧 ⇄ DroidHub のページ）: アイコンと名前がつながって動く ===== */
-::view-transition-group(dh-icon),::view-transition-group(dh-name){animation-duration:.42s;animation-timing-function:cubic-bezier(.05,.7,.1,1)}
-
-/* ===== DroidHub のアイコン: ミントのクッキーの形に、Android の頭 ===== */
-.dh-app-icon{display:grid;place-items:center;width:96px;aspect-ratio:1;background:var(--dh-primary);clip-path:var(--shape-cookie9);view-transition-name:dh-icon}
-.dh-app-icon svg{width:54%;height:54%;fill:var(--dh-on-primary)}
-.dh-app-icon.is-small{width:40px;view-transition-name:none}
-.dh-title{view-transition-name:dh-name}
-
 /* ===== DroidHub の画面の見本（Windows のウィンドウ。文字は使わず、文字の場所は横線） =====
    ダウンロードが進み、端末が起動すると右に画面が出て、ナビゲーションが細くなったり戻ったりする（apps.js） */
 .dh-window{--win-w:100%;position:relative;display:flex;flex-direction:column;width:var(--win-w);aspect-ratio:1360 / 880;margin:0;padding:0;overflow:hidden;border:0;border-radius:clamp(8px,1.1vw,14px);background:var(--dh-surface-container);box-shadow:0 0 0 1px var(--dh-outline-variant),0 24px 60px rgb(0 0 0 / .45);color:var(--dh-on-surface);font:inherit;text-align:left;container-type:inline-size;color-scheme:dark}
-button.dh-window{cursor:pointer}
-button.dh-window:focus-visible{outline:3px solid var(--dh-primary);outline-offset:4px}
 .dh-window svg{display:block;flex:0 0 auto;fill:currentColor}
 .dh-bar{display:block;flex:0 0 auto;width:var(--w,8cqi);height:var(--h,.9cqi);background:var(--c,var(--dh-on-surface));border-radius:9999px;transition:width .4s var(--md-sys-motion-easing-emphasized-decelerate),opacity .2s var(--md-sys-motion-easing-standard)}
 .dh-bar.is-dim{--c:var(--dh-on-surface-variant);opacity:.6}
@@ -194,23 +151,3 @@ button.dh-window:focus-visible{outline:3px solid var(--dh-primary);outline-offse
 .dh-wave-on{animation:dhWave 1.1s linear infinite}
 }
 @keyframes dhWave{to{-webkit-mask-position:calc(var(--wh,12px) * 2.5) 50%;mask-position:calc(var(--wh,12px) * 2.5) 50%}}
-
-/* ===== DroidHub のページ（アプリのホームページ） ===== */
-.dh-page .fl-tagline{color:var(--dh-on-surface)}
-.dh-hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:40px 56px;padding:40px 0 64px}
-.dh-hero .fl-hero-copy{align-self:center}
-.dh-demo{display:grid}
-/* 「Android 開発を、ひとつの場所で」: 緑のグラデーションのカード */
-.dh-page .fl-intro{background:linear-gradient(135deg,#1f4037,#172c26)}
-.dh-page .fl-intro h2{color:#a2f2da}
-.dh-page .fl-shape-icon{background:var(--dh-surface-container-highest)}
-.dh-page .fl-shape-icon svg{fill:var(--dh-on-surface-variant)}
-.dh-page .fl-shape-icon.is-accent{background:var(--dh-primary-container)}
-.dh-page .fl-shape-icon.is-accent svg{fill:var(--dh-on-primary-container)}
-@media(prefers-reduced-motion:no-preference){
-.dh-page .dh-demo{animation:flRise .5s var(--md-sys-motion-easing-emphasized-decelerate) backwards .16s}
-html.vt-arrived .dh-page .dh-app-icon,html.vt-arrived .dh-page .dh-title{animation:none}
-}
-@media(max-width:1000px){
-.dh-hero{grid-template-columns:minmax(0,1fr);padding:24px 0 48px}
-}

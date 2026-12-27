@@ -1,60 +1,23 @@
-/* F Launcher — Material 3 Expressive（M3E）のルールでそろえた見た目（一覧で選んだとき・F Launcher のページ）。
+/* F Launcher — Material 3 Expressive（M3E）のルールでそろえた、ホーム画面の見本。
    色:   F Launcher の M3E の画面（設定・はじめの設定）から取った色。足りない色は Material Color Utilities
          （Google の公式ライブラリ）で、近い色 #5874c4 から作ったダークテーマ（SchemeNeutral）。
          背景は真っ黒、面は少しだけ明るい灰色、目立たせたい所だけ薄いラベンダー。名前は Material 3 のトークン（--md-sys-color-*）のとおり。
-   文字: Google Sans Flex（日本語は Noto Sans JP）。大きさは Material 3 のタイプスケール。
    角丸: M3E のシェイプスケール（大きめ）と、M3E の形（クローバー・花・クッキーなど）。動き: Material 3 のイージングと M3E のばね。
    ホーム画面の見本は、F Launcher のスクリーンショットに合わせる。文字は使わず、文字の場所は横線で表す。 */
 
-/* ===== ページの切り替え（一覧 ⇄ F Launcher のページ）: アイコンと名前がつながって動く ===== */
-@media(prefers-reduced-motion:no-preference){
-@view-transition{navigation:auto}
-}
-::view-transition-group(fl-icon),::view-transition-group(fl-name){animation-duration:.42s;animation-timing-function:cubic-bezier(.05,.7,.1,1)}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
-/* 一覧から入るときは、押した場所から円で広がる（F Launcher のページの head で動かす） */
-html.fl-entering::view-transition-old(root),html.fl-entering::view-transition-new(root){animation:none;mix-blend-mode:normal}
-
 :root{
 /* 色（F Launcher の画面の色。足りない所は Material Color Utilities / SchemeNeutral / ダーク / 元の色 #5874c4） */
---md-sys-color-primary:#b6b5bf;
---md-sys-color-on-primary:#2b2a32;
---md-sys-color-primary-container:#434654;
---md-sys-color-on-primary-container:#dfe1f2;
---md-sys-color-secondary:#c5c6d0;
---md-sys-color-on-secondary:#2e3038;
---md-sys-color-secondary-container:#46464f;
---md-sys-color-on-secondary-container:#e2e2ec;
---md-sys-color-tertiary:#c1c6dd;
---md-sys-color-tertiary-container:#414659;
---md-sys-color-on-tertiary-container:#dde1f9;
---md-sys-color-surface:#000000;
---md-sys-color-surface-container-lowest:#000000;
 --md-sys-color-surface-container-low:#121214;
 --md-sys-color-surface-container:#1c1c1e;
 --md-sys-color-surface-container-high:#2b292e;
 --md-sys-color-surface-container-highest:#3a3a3c;
 --md-sys-color-on-surface:#e5e2e3;
 --md-sys-color-on-surface-variant:#c7c5d0;
---md-sys-color-outline:#929092;
 --md-sys-color-outline-variant:#38383a;
---md-sys-color-inverse-surface:#e5e2e3;
---md-sys-color-inverse-on-surface:#313032;
 --md-sys-color-primary-fixed:#d1ddfa;
---md-sys-color-on-primary-fixed:#181b27;
 --md-sys-color-on-primary-fixed-variant:#434e66;
 /* 文字（タイプスケールは下の .md-* で使う） */
---md-ref-typeface-brand:'Google Sans Flex','Noto Sans JP',system-ui,sans-serif;
---md-ref-typeface-plain:'Google Sans Flex','Noto Sans JP',system-ui,sans-serif;
 /* 角丸（M3E のシェイプスケール） */
---md-sys-shape-corner-extra-small:4px;
---md-sys-shape-corner-small:8px;
---md-sys-shape-corner-medium:12px;
---md-sys-shape-corner-large:16px;
---md-sys-shape-corner-large-increased:20px;
---md-sys-shape-corner-extra-large:28px;
---md-sys-shape-corner-extra-large-increased:32px;
---md-sys-shape-corner-extra-extra-large:48px;
 --md-sys-shape-corner-full:9999px;
 /* 動き */
 --md-sys-motion-easing-standard:cubic-bezier(.2,0,0,1);
@@ -72,20 +35,6 @@ html.fl-entering::view-transition-old(root),html.fl-entering::view-transition-ne
 --fl-accent:var(--md-sys-color-primary-fixed);
 --fl-on-accent:var(--md-sys-color-on-primary-fixed-variant)
 }
-
-/* ===== タイプスケール（大きさは Material 3 のとおり。文字はすべて太字） ===== */
-.md-display-large{font:700 57px/64px var(--md-ref-typeface-brand);letter-spacing:-.25px}
-.md-display-medium{font:700 45px/52px var(--md-ref-typeface-brand);letter-spacing:0}
-.md-display-small{font:700 36px/44px var(--md-ref-typeface-brand);letter-spacing:0}
-.md-headline-large{font:700 32px/40px var(--md-ref-typeface-brand);letter-spacing:0}
-.md-headline-small{font:700 24px/32px var(--md-ref-typeface-brand);letter-spacing:0}
-.md-title-large{font:700 22px/28px var(--md-ref-typeface-brand);letter-spacing:0}
-.md-title-medium{font:700 16px/24px var(--md-ref-typeface-plain);letter-spacing:.15px}
-.md-body-large{font:700 16px/24px var(--md-ref-typeface-plain);letter-spacing:.5px}
-.md-body-medium{font:700 14px/20px var(--md-ref-typeface-plain);letter-spacing:.25px}
-.md-body-small{font:700 12px/16px var(--md-ref-typeface-plain);letter-spacing:.4px}
-.md-label-large{font:700 14px/20px var(--md-ref-typeface-plain);letter-spacing:.1px}
-.md-label-medium{font:700 12px/16px var(--md-ref-typeface-plain);letter-spacing:.5px}
 
 /* ===== ホーム画面の見本 ===== */
 /* 壁紙: 5種類（いちばん上がスクリーンショットの壁紙）。data-wall を付けた中で切り替わる。
@@ -244,7 +193,7 @@ html.fl-entering::view-transition-old(root),html.fl-entering::view-transition-ne
 .fl-t-dot .fl-line:first-child{-webkit-mask:linear-gradient(90deg,#000 0 20%,transparent 0 25%,#000 0 45%,transparent 0 50%,#000 0 55%,transparent 0 60%,#000 0 80%,transparent 0 85%,#000 0);mask:linear-gradient(90deg,#000 0 20%,transparent 0 25%,#000 0 45%,transparent 0 50%,#000 0 55%,transparent 0 60%,#000 0 80%,transparent 0 85%,#000 0)}
 .fl-t-dot .fl-line.is-dim{--dot:2cqi;width:40cqi;height:4cqi}
 
-/* ===== スマホ（F Launcher のページの見本・一覧の見本） ===== */
+/* ===== スマホ ===== */
 /* 縁と角丸は、スマホの幅（--phone-w）から決める（自分自身の幅を基準にする cqi は、自分には使えないため） */
 .fl-phone{--phone-w:300px;position:relative;display:block;width:var(--phone-w);aspect-ratio:9 / 20;padding:calc(var(--phone-w) * .024);background:#000;border-radius:calc(var(--phone-w) * .13);box-shadow:inset 0 0 0 1px var(--md-sys-color-outline-variant);container-type:inline-size}
 .fl-phone-screen{position:relative;display:flex;flex-direction:column;gap:4.2cqi;height:100%;padding:3cqi 4.6cqi 3.4cqi;overflow:hidden;border-radius:11cqi}
@@ -316,110 +265,3 @@ html.fl-entering::view-transition-old(root),html.fl-entering::view-transition-ne
 .is-restyling .fl-icon{animation:flIconPop .4s var(--md-sys-motion-spring) backwards;animation-delay:calc(var(--i,0) * 10ms)}
 }
 @keyframes flIconPop{from{scale:.8}}
-/* 見本は、押すと止まる・動くボタン */
-button.fl-phone{margin:0;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
-button.fl-phone:focus-visible{outline:3px solid var(--md-sys-color-primary-fixed);outline-offset:4px}
-
-/* ===== M3E の部品（F Launcher のページ） ===== */
-.md-icon-button{display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:var(--md-sys-shape-corner-full);background:none;color:var(--md-sys-color-on-surface-variant);cursor:pointer;transition:background-color .2s var(--md-sys-motion-easing-standard),border-radius .35s var(--md-sys-motion-spring)}
-.md-icon-button svg{width:24px;height:24px;fill:currentColor}
-@media(hover:hover){.md-icon-button:hover{background:color-mix(in srgb,var(--md-sys-color-on-surface-variant) 8%,transparent)}}
-.md-icon-button:active{border-radius:var(--md-sys-shape-corner-medium)}
-/* ボタン: M3E のボタンは丸く、押すと角が少し四角くなる */
-.md-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border:0;border-radius:var(--md-sys-shape-corner-full);font:700 14px/20px var(--md-ref-typeface-plain);letter-spacing:.1px;text-decoration:none;cursor:pointer;transition:background-color .2s var(--md-sys-motion-easing-standard),border-radius .35s var(--md-sys-motion-spring)}
-.md-button.is-medium{height:56px;padding:0 24px;font:700 16px/24px var(--md-ref-typeface-plain);letter-spacing:.15px}
-.md-button svg{width:20px;height:20px;fill:currentColor}
-.md-button:active:not(:disabled){border-radius:var(--md-sys-shape-corner-medium)}
-.md-button.is-medium:active:not(:disabled){border-radius:var(--md-sys-shape-corner-large)}
-.md-button-filled{background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
-.md-button-tonal{background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
-.md-button-text{background:none;color:var(--md-sys-color-primary)}
-@media(hover:hover){
-.md-button-filled:not(:disabled):hover{background:color-mix(in srgb,var(--md-sys-color-on-primary) 8%,var(--md-sys-color-primary))}
-.md-button-tonal:hover{background:color-mix(in srgb,var(--md-sys-color-on-secondary-container) 8%,var(--md-sys-color-secondary-container))}
-.md-button-text:hover{background:color-mix(in srgb,var(--md-sys-color-primary) 8%,transparent)}
-}
-/* 押せないボタン: 面は on-surface の12%、文字は38% */
-.md-button:disabled{background:color-mix(in srgb,var(--md-sys-color-on-surface) 12%,transparent);color:color-mix(in srgb,var(--md-sys-color-on-surface) 38%,transparent);cursor:not-allowed}
-/* M3E の形のアイコン（クローバー・花・クッキーなど）。グレーと、目立たせる所だけラベンダー */
-.fl-shape-icon{display:grid;place-items:center;width:56px;aspect-ratio:1;flex:0 0 auto;clip-path:var(--shape);background:var(--md-sys-color-surface-container-highest)}
-.fl-shape-icon svg{width:26px;height:26px;fill:#a3a1a8}
-.fl-shape-icon.is-accent{background:var(--md-sys-color-primary-fixed)}
-.fl-shape-icon.is-accent svg{fill:var(--md-sys-color-on-primary-fixed-variant)}
-
-/* ===== F Launcher のページ（アプリのホームページ） ===== */
-.fl-page{margin:0;min-height:100vh;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font:700 16px/24px var(--md-ref-typeface-plain);letter-spacing:.5px;color-scheme:dark}
-.fl-page *,.fl-page *::before,.fl-page *::after{box-sizing:border-box}
-.fl-page :focus-visible{outline:3px solid var(--md-sys-color-primary-fixed);outline-offset:2px}
-.fl-page a{color:var(--md-sys-color-primary)}
-.fl-page :is(h1,h2,h3,p,dd){word-break:auto-phrase;overflow-wrap:anywhere;text-wrap:pretty}
-.fl-skip{position:fixed;left:16px;top:-80px;z-index:20;padding:10px 20px;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)!important;border-radius:var(--md-sys-shape-corner-full);text-decoration:none}
-.fl-skip:focus{top:12px}
-/* 上のバー: 左にアプリの名前、右にほかのページ。下へスクロールすると面の色が付く */
-.fl-appbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:8px;height:64px;padding:0 max(8px,calc((100% - 1200px) / 2));background:var(--md-sys-color-surface);transition:background-color .2s var(--md-sys-motion-easing-standard)}
-.fl-appbar.is-scrolled{background:var(--md-sys-color-surface-container)}
-.fl-brand{display:flex;align-items:center;gap:12px;min-width:0;padding:4px 16px 4px 4px;border-radius:var(--md-sys-shape-corner-full);color:var(--md-sys-color-on-surface)!important;text-decoration:none}
-.fl-appbar-nav{display:flex;align-items:center;gap:4px}
-.fl-main{width:min(1200px,100% - 32px);margin:0 auto;padding:0 0 48px}
-/* 最初の画面: 名前・ひとこと・ダウンロードと、大きなホーム画面の見本 */
-.fl-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:32px 64px;padding:32px 0 56px}
-.fl-hero-copy{display:grid;justify-items:start;gap:16px;min-width:0}
-.fl-app-icon{display:grid;place-items:center;width:96px;height:96px;background:var(--md-sys-color-primary-fixed);border-radius:50%;view-transition-name:fl-icon}
-.fl-app-icon svg{width:50%;height:50%;fill:var(--md-sys-color-on-primary-fixed-variant)}
-.fl-app-icon.is-small{width:40px;height:40px;view-transition-name:none}
-.fl-title{width:fit-content;margin:8px 0 0;view-transition-name:fl-name}
-.fl-tagline{margin:0;color:#d1cfda}
-.fl-lead{max-width:40em;margin:0;color:var(--md-sys-color-on-surface-variant)}
-.fl-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
-.fl-demo{--phone-w:320px;display:grid;justify-items:center}
-.fl-demo .fl-phone{--phone-w:inherit}
-/* 「自分好みにデザイン」: F Launcher の設定画面のいちばん上のカード（グレーのグラデーション） */
-.fl-intro{display:grid;gap:8px;padding:40px 32px;background:linear-gradient(135deg,#46464f,#4a4e59);border-radius:var(--md-sys-shape-corner-extra-extra-large)}
-.fl-intro h2,.fl-intro p{margin:0}
-.fl-intro h2{color:#d1cfda}
-.fl-intro p{color:var(--md-sys-color-on-surface-variant)}
-.fl-section{padding:48px 0 0}
-.fl-section-label{margin:0 0 16px 8px;color:var(--md-sys-color-on-surface-variant)}
-/* できること: 名前だけのカード（M3E の形のアイコンつき）。セカンドスペースだけ横に広い */
-.fl-features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
-.fl-feature{display:grid;align-content:space-between;gap:24px;min-height:156px;padding:20px;background:var(--md-sys-color-surface-container);border-radius:var(--md-sys-shape-corner-extra-large)}
-.fl-feature.is-wide{grid-column:span 2}
-.fl-feature h3{margin:0}
-/* 配布情報: M3E のリスト（はじめと終わりの角だけ大きく丸い） */
-.fl-spec{display:grid;gap:2px;margin:0}
-.fl-spec div{display:grid;grid-template-columns:12em minmax(0,1fr);align-items:center;gap:16px;min-height:72px;padding:12px 24px;background:var(--md-sys-color-surface-container);border-radius:var(--md-sys-shape-corner-extra-small)}
-.fl-spec div:first-child{border-top-left-radius:var(--md-sys-shape-corner-extra-large);border-top-right-radius:var(--md-sys-shape-corner-extra-large)}
-.fl-spec div:last-child{border-bottom-left-radius:var(--md-sys-shape-corner-extra-large);border-bottom-right-radius:var(--md-sys-shape-corner-extra-large)}
-.fl-spec dt{color:var(--md-sys-color-on-surface-variant)}
-.fl-spec dd{margin:0}
-.fl-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;width:min(1200px,100% - 32px);margin:0 auto;padding:24px 8px 32px;color:var(--md-sys-color-on-surface-variant)}
-.fl-footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
-
-/* ページの登場（読み込んだら順に出てくる。Material 3 の「強調して減速」） */
-@media(prefers-reduced-motion:no-preference){
-.fl-page .fl-hero-copy>*{animation:flRise .45s var(--md-sys-motion-easing-emphasized-decelerate) backwards;animation-delay:calc(.04s + var(--n,0) * 40ms)}
-.fl-page .fl-demo{animation:flRise .5s var(--md-sys-motion-easing-emphasized-decelerate) backwards .16s}
-/* 一覧から移ってきたときは、アイコンと名前が一覧からつながって動くので、ここでは動かさない */
-html.vt-arrived .fl-page .fl-app-icon,html.vt-arrived .fl-page .fl-title{animation:none}
-}
-@keyframes flRise{from{opacity:0;translate:0 24px}}
-
-@media(max-width:1000px){
-.fl-hero{grid-template-columns:minmax(0,1fr)}
-.fl-demo{justify-self:center}
-.fl-features{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:700px){
-.fl-demo{--phone-w:min(300px,calc(100vw - 48px))}
-.fl-hero{padding:16px 0 40px}
-.fl-intro{padding:32px 24px;border-radius:var(--md-sys-shape-corner-extra-large-increased)}
-.fl-intro .md-headline-large{font-size:28px;line-height:36px}
-.fl-feature{min-height:136px;padding:16px}
-.fl-feature .md-title-large{font-size:18px;line-height:24px}
-.fl-shape-icon{width:48px}
-.fl-shape-icon svg{width:22px;height:22px}
-.fl-spec div{grid-template-columns:minmax(0,1fr);gap:2px;padding:14px 20px}
-.md-display-large.fl-title{font-size:45px;line-height:52px}
-.fl-tagline.md-headline-small{font-size:20px;line-height:28px}
-.fl-appbar .md-button-text{padding:0 12px}
-}

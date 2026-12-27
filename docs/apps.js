@@ -1,4 +1,4 @@
-// ZERO — F Launcher と DroidHub の見本と、それぞれのページ（/f-launcher/・/droidhub/）の動き
+// ZERO — F Launcher と DroidHub の画面の見本の動き（shelf.js が window.appDemos から使う）
 //  - ホーム画面の見本（F Launcher）: 壁紙・テーマ（アイコンも）・セカンドスペースのテンプレート・アイコンの配置が、
 //    それぞれ別々の間隔で、自動でランダムに切り替わる
 //      壁紙: 図形が形・色・向きを変えながら次の壁紙になる（CSS）
@@ -6,8 +6,6 @@
 //      テンプレート: F Launcher の編集画面のように、ガラスの枠とマスの点を出してから入れかえる
 //      アイコンの配置: 下半分（アイコンとウィジェット）とドックが、それぞれの場所の中だけで並びかわる（FLIP）
 //  - 画面の見本（DroidHub）: ダウンロードが進み、エミュレーターが起動すると右に画面が出て、メニューが開いたり閉じたりする
-//  - 見本は、一覧（shelf.js）でも同じものを使う（window.appDemos）
-//  - アプリのページでは、見本を押すと、自動の切り替えが止まる・動く。上のバーは、下へスクロールすると色が付く
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -175,53 +173,5 @@
     };
   };
 
-  // 見本を押すと、自動の切り替えが止まる・動く（「動きを減らす」設定のときは、止めた状態から）
-  const LABELS = {
-    phone: 'F Launcher のホーム画面の見本。壁紙・テーマ・テンプレート・アイコンの配置が自動で切り替わります。',
-    window: 'DroidHub の画面の見本。ダウンロードの進行、エミュレーターの起動と画面表示、メニューの開閉が自動で切り替わります。',
-  };
-  const player = (button, home) => {
-    let paused = reducedMotion.matches;
-    let visible = true;
-    const label = button?.classList.contains('dh-window') ? LABELS.window : LABELS.phone;
-    const update = () => {
-      const play = !paused && visible && !document.hidden;
-      if (play) home.start(); else home.stop();
-      if (!button) return;
-      button.setAttribute('aria-label', `${label}${paused ? '止めています。押すと動きます。' : '押すと止まります。'}`);
-      button.title = paused ? '押すと動きます' : '押すと止まります';
-    };
-    button?.addEventListener('click', () => { paused = !paused; update(); });
-    document.addEventListener('visibilitychange', update);
-    return {update, watch(target) {
-      if (!('IntersectionObserver' in window)) return;
-      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(target);
-    }};
-  };
-
-  // 一覧（shelf.js）でも、同じ見本を使う
   window.appDemos = {showcase, dhShowcase};
-
-  /* ---------- アプリのページ: 見本（押すと止まる・動く。画面に見えていないときも止まる） ---------- */
-  [['flPhone', showcase], ['dhDemo', dhShowcase]].forEach(([id, make]) => {
-    const host = document.getElementById(id);
-    if (!host) return;
-    const playback = player(host, make(host));
-    playback.watch(host);
-    playback.update();
-  });
-
-  /* ---------- アプリのページ: 戻る先のトップページ（ガジェット向けのページから来たときは /g/。一覧は common.js が書きかえる） ---------- */
-  if (!window.zeroSite) {
-    let home = '/v/';
-    try { if (sessionStorage.getItem('zero-home') === 'g') home = '/g/'; } catch {}
-    document.querySelectorAll('a[data-home]').forEach((link) => { link.href = home + (link.dataset.home ? `#${link.dataset.home}` : ''); });
-  }
-
-  /* ---------- アプリのページ: 上のバー（下へスクロールしたら、面の色を付ける） ---------- */
-  const appBar = document.getElementById('flAppBar');
-  const title = document.getElementById('flTitle');
-  if (appBar && title && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => appBar.classList.toggle('is-scrolled', !entry.isIntersecting), {rootMargin: '-64px 0px 0px 0px'}).observe(title);
-  }
 })();
