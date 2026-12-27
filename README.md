@@ -12,7 +12,7 @@
 | `docs/apps.js` | F Launcher・DroidHub の画面の見本の動き |
 | `docs/flauncher.css`・`docs/droidhub.css` | F Launcher・DroidHub の画面の見本の見た目 |
 | `docs/soniva.css`・`docs/mversexr.css` | Soniva・MverseXR の画面の見本の見た目（動きは `shelf.js`） |
-| `docs/icons/` | Soniva・MverseXR のアイコン |
+| `docs/icons/` | Appshelf のタブのアイコン（`appshelf.svg`。古いブラウザ用の `.ico` と、ホーム画面に追加したとき用の `-touch.png`）と、Soniva・MverseXR のアイコン |
 | `docs/404.html` | `/ZeroIchiba-Appshelf/` の中にないページを開いたときの表示（本体の 404 と同じ） |
 | `docs/tests/` | 自動テスト（Playwright） |
 
@@ -21,7 +21,7 @@
 ## 公開のしくみ
 
 - Settings → Pages で `main` の `/docs` を選んでいます。`main` に入れると、GitHub Pages が `https://superzero1288.github.io/ZeroIchiba-Appshelf/` に公開します。リポジトリの名前がそのままアドレスになるので、名前は変えないでください。
-- Appshelf は自分の CSS と JS だけで動きます。本体からは、図形（`/site/shapes.css`）とアイコン（`/favicon.ico` など）だけを読み込みます。404 のページは、本体の共通デザイン（`/site/`）を使います。どちらも、本体の [superzero1288.github.io](https://github.com/SuperZero1288/superzero1288.github.io) にあるものをそのまま読み込みます。
+- Appshelf は自分の CSS と JS だけで動きます。本体からは、図形（`/site/shapes.css`）だけを読み込みます。404 のページは、本体の共通デザイン（`/site/`）を使います。どちらも、本体の [superzero1288.github.io](https://github.com/SuperZero1288/superzero1288.github.io) にあるものをそのまま読み込みます。
 - 本体で `/site/` のファイルを変えて `?v=` の番号を上げたときは、`docs/index.html` と `docs/404.html` の番号も同じにします。
 - CSS や JS を変えたときは、読み込んでいるページの `?v=` の番号を上げます。
 

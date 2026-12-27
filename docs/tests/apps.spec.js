@@ -66,6 +66,10 @@ test('the right menu opens the store, which shows all four apps as cards and as 
   const icons = page.locator('#store .icon img');
   await expect(icons).toHaveCount(4);
   expect(await icons.evaluateAll((images) => images.every((image) => image.complete && image.naturalWidth > 0))).toBe(true);
+  // タブのアイコンは、Appshelf 専用のものを使い、どれも読み込める
+  const tabIcons = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+  expect(tabIcons.map((href) => href.split('/').pop())).toEqual(['appshelf.ico', 'appshelf.svg', 'appshelf-touch.png']);
+  for (const href of tabIcons) expect((await page.request.get(href)).status(), href).toBe(200);
   // 見本の中には文字を使わない
   expect(await page.locator('[data-demo]').evaluateAll((demos) => demos.map((demo) => demo.textContent.trim()).join(''))).toBe('');
   expect(await audit(page)).toEqual([]);
