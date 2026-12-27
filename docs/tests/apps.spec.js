@@ -35,15 +35,6 @@ async function audit(page) {
   return result.violations.map((item) => ({id: item.id, targets: item.nodes.map((node) => node.target)}));
 }
 
-// 名前だけのカード: 長い名前でも、カードの外へはみ出さない（狭い画面や、文字の幅が違う環境でも）
-async function expectFeatureTitlesInside(page) {
-  expect(await page.locator('.fl-feature').evaluateAll((items) => items.filter((item) => {
-    const card = item.getBoundingClientRect();
-    const title = item.querySelector('h3').getBoundingClientRect();
-    return title.right > card.right - parseFloat(getComputedStyle(item).paddingRight) + 0.5;
-  }).map((item) => item.textContent))).toEqual([]);
-}
-
 async function expectNoHorizontalOverflow(page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 }
@@ -51,8 +42,8 @@ async function expectNoHorizontalOverflow(page) {
 /* ===== Appshelf（/ZeroIchiba-Appshelf/）: 店先と、アプリごとのページ ===== */
 const SHELF = '/ZeroIchiba-Appshelf/';
 const WORLDS = {
-  'f-launcher': {name: 'F Launcher', color: 'rgb(0, 0, 0)', facts: ['Android 4.4〜17', '無料', '未公開'], site: '/f-launcher/'},
-  droidhub: {name: 'DroidHub', color: 'rgb(15, 21, 19)', facts: ['Windows', '無料', '未公開'], site: '/droidhub/'},
+  'f-launcher': {name: 'F Launcher', color: 'rgb(0, 0, 0)', facts: ['Android 4.4〜17', '無料', '未公開']},
+  droidhub: {name: 'DroidHub', color: 'rgb(15, 21, 19)', facts: ['Windows', '無料', '未公開']},
   soniva: {name: 'Soniva', color: 'rgb(21, 18, 26)', facts: ['Android', '未定', '未公開']},
   mversexr: {name: 'MverseXR', color: 'rgb(13, 13, 13)', facts: ['Windows 11', '無料', '未公開']},
 };
@@ -102,10 +93,9 @@ for (const [id, app] of Object.entries(WORLDS)) {
     await expect(view.locator('h1')).toBeFocused();
     await expect(view.locator('.facts dt')).toHaveText(['対応OS', '価格', 'バージョン']);
     await expect(view.locator('.facts dd')).toHaveText(app.facts);
-    // まだ配布していないので、ダウンロードは押せない
-    await expect(view.getByRole('button', {name: 'ダウンロードは準備中'})).toBeDisabled();
-    if (app.site) await expect(view.getByRole('link', {name: 'くわしいページ'})).toHaveAttribute('href', app.site);
-    else await expect(view.locator('[data-site]')).toHaveCount(0);
+    // Appshelf はカタログ: ダウンロードは置かず、配布ページができるまでボタンは押せない
+    await expect(view.getByRole('button', {name: '配布ページは準備中'})).toBeDisabled();
+    await expect(view.getByText('ダウンロード')).toHaveCount(0);
     // 見本は、カードからこのページへ移っている
     await expect(view.locator('.panel [data-demo]')).toBeVisible();
     await expect(card.locator('[data-demo]')).toHaveCount(0);
@@ -123,7 +113,7 @@ for (const [id, app] of Object.entries(WORLDS)) {
     await expect(card.locator('[data-demo]')).toBeVisible();
     expect(await surface(page)).toBe(store);
     await expect(page).toHaveURL(/\/ZeroIchiba-Appshelf\/$/);
-    await expect(page).toHaveTitle('Appshelf — ぜろくんのアプリ');
+    await expect(page).toHaveTitle('Appshelf — ぜろくんのアプリカタログ');
   });
 }
 
@@ -184,7 +174,7 @@ test('an app opened by its own address starts in its theme, and quick taps end w
 test('the cards spread like a fan, and the hovered card rises while its neighbours make room', async ({page}) => {
   await mockNetwork(page);
   await ready(page, SHELF);
-  await expect(page.locator('html')).not.toHaveClass(/is-dealing/);
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.animationName !== 'cardUp' || animation.playState === 'finished'));
   const cards = page.locator('.fan .card');
   const angle = (index) => cards.nth(index).evaluate((card) => parseFloat(getComputedStyle(card).rotate));
   expect(await Promise.all([0, 1, 2, 3].map(angle))).toEqual([-7.5, -2.5, 2.5, 7.5]);
@@ -195,10 +185,37 @@ test('the cards spread like a fan, and the hovered card rises while its neighbou
   await expect.poll(() => top(1)).toBeLessThan(height - 15);
   await expect.poll(() => left(2)).toBeGreaterThan(neighbour + 12);
   // 扇になるいちばん狭い幅でも、4枚とも画面に収まる
-  for (const width of [1440, 1100]) {
+  for (const width of [1440, 1100, 760]) {
     await page.setViewportSize({width, height: 900});
     await expectNoHorizontalOverflow(page);
     expect(await left(0)).toBeGreaterThanOrEqual(0);
+    expect(await cards.nth(3).evaluate((card) => card.getBoundingClientRect().right <= innerWidth)).toBe(true);
+  }
+  // 狭くして1枚ずつ送る形になっても、枚数の表示は真ん中のカードと合う
+  await page.setViewportSize({width: 700, height: 900});
+  await expect(page.locator('#fanAt')).toHaveText('01');
+});
+
+test('while the store opens, every card rises in its own place and the cards never pile up', async ({page}) => {
+  await mockNetwork(page);
+  // 開いた瞬間から、カードの並びを毎コマ記録する
+  await page.addInitScript(() => {
+    window.frames = [];
+    const look = () => {
+      const cards = [...document.querySelectorAll('.fan .card')];
+      if (cards.length === 4 && document.documentElement.classList.contains('is-entering')) window.frames.push(cards.map((card) => { const rect = card.getBoundingClientRect(); return rect.left + rect.width / 2; }));
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  for (const width of [1440, 760]) {
+    await page.setViewportSize({width, height: 900});
+    await ready(page, SHELF);
+    await page.waitForTimeout(1000);
+    const {frames, step} = await page.evaluate(() => ({frames: window.frames, step: document.querySelector('.fan .card').offsetWidth}));
+    expect(frames.length).toBeGreaterThan(5);
+    // となりのカードとの間は、いつもカードの幅の8割より広い
+    expect(Math.min(...frames.map((x) => Math.min(x[1] - x[0], x[2] - x[1], x[3] - x[2])))).toBeGreaterThan(step * 0.8);
   }
 });
 
@@ -307,12 +324,12 @@ test('the store starts dark, remembers the light theme, and leads back to the ho
   expect(await surface(page)).toBe(WORLDS.soniva.color);
 });
 
-/* ===== F Launcher（/f-launcher/）と DroidHub（/droidhub/）のページ ===== */
+/* ===== F Launcher と DroidHub の画面の見本 ===== */
 test('the second space and the icon area keep square cells: 1x1, 2x2 and 3x3 widgets are squares', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await mockNetwork(page);
-  await ready(page, '/f-launcher/');
-  const phone = page.locator('#flPhone');
+  await ready(page, `${SHELF}#f-launcher`);
+  const phone = page.locator('[data-demo="phone"]');
   const ratio = (selector) => phone.locator(selector).evaluate((element) => { const rect = element.getBoundingClientRect(); return Math.round((rect.width / rect.height) * 100) / 100; });
   const use = (template) => phone.evaluate((element, name) => { element.querySelector('.fl-space').dataset.template = name; }, template);
   await expect(phone.locator('.fl-space')).toHaveAttribute('data-template', 'deck');
@@ -330,12 +347,11 @@ test('the second space and the icon area keep square cells: 1x1, 2x2 and 3x3 wid
 
 test('the icons are rearranged at random, only inside their own half of the home screen', async ({page}) => {
   await mockNetwork(page);
-  await ready(page, '/f-launcher/');
-  const phone = page.locator('#flPhone');
+  await ready(page, `${SHELF}#f-launcher`);
+  const phone = page.locator('[data-demo="phone"]');
   await expect.poll(() => phone.evaluate((element) => [...element.querySelectorAll('.fl-lower-grid > *')].some((item) => item.style.gridArea)), {timeout: 8000}).toBe(true);
   await page.waitForTimeout(500);
-  await phone.click();
-  await expect(phone).toHaveAttribute('aria-label', /止めています/);
+  await page.locator('#f-launcher').getByRole('button', {name: '見本を止める'}).click();
   await page.waitForTimeout(500);
   const result = await phone.evaluate((element) => {
     const box = (node) => node.getBoundingClientRect();
@@ -349,112 +365,11 @@ test('the icons are rearranged at random, only inside their own half of the home
   expect(result).toEqual({inside: true, overlap: false, separate: true});
 });
 
-for (const width of [320, 1440]) {
-  test(`the F Launcher page is its own M3E homepage and its home screen customizes itself at ${width}px`, async ({page}) => {
-    await page.setViewportSize({width, height: 900});
-    await mockNetwork(page);
-    await ready(page, '/ZeroIchiba-Appshelf/');
-    await page.locator('.card[href="#f-launcher"]').click();
-    await page.locator('#f-launcher').getByRole('link', {name: 'くわしいページ'}).click();
-    await expect(page).toHaveURL(/\/f-launcher\/$/);
-    expect(new URL(page.url()).pathname).toBe('/f-launcher/');
-    await expect(page.locator('h1')).toHaveText('F Launcher');
-    await expect(page.locator('.fl-tagline')).toHaveText('自分らしく整える、穏やかなホーム画面');
-    // サイトのツールバーやテーマ・タグは使わない
-    await expect(page.locator('#toolbar')).toHaveCount(0);
-    await expect(page.locator('.md-assist-chip, .app-chip')).toHaveCount(0);
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(0, 0, 0)');
-    // まだ配布していないので、ダウンロードは押せない
-    await expect(page.getByRole('button', {name: /ダウンロード/})).toBeDisabled();
-    // 主な機能は名前だけ（説明の文章は置かない）
-    await expect(page.locator('.fl-feature h3').first()).toHaveText('セカンドスペース');
-    await expect(page.locator('.fl-feature p')).toHaveCount(0);
-    await expectFeatureTitlesInside(page);
-    // 文字はすべて太字
-    expect(await page.locator('h1, .fl-tagline, .fl-lead, .fl-feature h3, .fl-section-label, .fl-intro :is(h2, p), .fl-spec :is(dt, dd), .fl-actions :is(a, button), .fl-appbar a, .fl-footer').evaluateAll((elements) => elements.filter((element) => Number(getComputedStyle(element).fontWeight) < 700).map((element) => element.textContent.trim()))).toEqual([]);
-    // 配布情報は、対応OS・バージョン・価格だけ
-    await expect(page.locator('.fl-spec dt')).toHaveText(['対応OS', 'バージョン', '価格']);
-    await expect(page.locator('.fl-spec dd')).toHaveText(['Android 4.4〜Android 17', '未公開', '無料']);
-    // ホーム画面の見本: 文字は使わず、下の操作部品もない。カメラはパンチホール（丸）
-    const phone = page.locator('#flPhone');
-    expect(await phone.evaluate((element) => element.textContent.trim())).toBe('');
-    await expect(page.locator('#flNow, #flAutoplay, input[name="flTemplate"], input[name="flStyle"]')).toHaveCount(0);
-    const punch = await phone.locator('.fl-phone-punch').evaluate((element) => { const rect = element.getBoundingClientRect(); return [Math.round(rect.width), Math.round(rect.height), getComputedStyle(element).borderTopLeftRadius]; });
-    expect(punch[0]).toBe(punch[1]);
-    expect(punch[2]).toBe('50%');
-    // 壁紙・テーマ・テンプレート・アイコンの並びが、それぞれ自動でランダムに入れかわる
-    const state = (name) => phone.evaluate((element, key) => (key === 'template' ? element.querySelector('.fl-space').dataset.template : element.dataset[key]), name);
-    await expect.poll(() => state('template'), {timeout: 8000}).not.toBe('deck');
-    await expect.poll(() => state('style'), {timeout: 12000}).not.toBe('material');
-    await expect.poll(() => state('wall'), {timeout: 14000}).not.toBe('puffy');
-    // 自動で動き続けるので、見本を押すと止まる（もう一度押すと動く）
-    await phone.click();
-    await expect(phone).toHaveAttribute('aria-label', /止めています/);
-    const snapshot = () => phone.evaluate((element) => `${element.dataset.wall}/${element.dataset.style}/${element.querySelector('.fl-space').dataset.template}/${[...element.querySelectorAll('.fl-lower-grid > *, .fl-dock > *')].map((item) => item.style.gridArea).join()}`);
-    const paused = await snapshot();
-    await page.waitForTimeout(5500);
-    expect(await snapshot()).toBe(paused);
-    await expectNoHorizontalOverflow(page);
-    expect(await audit(page)).toEqual([]);
-    await page.getByRole('navigation', {name: 'ほかのページ'}).getByRole('link', {name: '配布アプリ'}).click();
-    await expect(page).toHaveURL(/\/ZeroIchiba-Appshelf\/$/);
-    await expect(page.locator('#store')).toBeVisible();
-  });
-}
-
-for (const width of [320, 1440]) {
-  test(`the DroidHub page uses the colors of the app and its window preview runs by itself at ${width}px`, async ({page}) => {
-    await page.setViewportSize({width, height: 900});
-    await mockNetwork(page);
-    await ready(page, '/ZeroIchiba-Appshelf/');
-    await page.locator('.card[href="#droidhub"]').click();
-    await page.locator('#droidhub').getByRole('link', {name: 'くわしいページ'}).click();
-    await expect(page).toHaveURL(/\/droidhub\/$/);
-    await expect(page.locator('h1')).toHaveText('DroidHub');
-    await expect(page.locator('#toolbar')).toHaveCount(0);
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(15, 21, 19)');
-    await expect(page.getByRole('button', {name: 'ダウンロード（準備中）'})).toBeDisabled();
-    await expect(page.locator('.fl-feature h3').first()).toHaveText('エミュレーターの作成・起動・管理');
-    await expect(page.locator('.fl-feature p')).toHaveCount(0);
-    await expectFeatureTitlesInside(page);
-    // 文字はすべて太字
-    expect(await page.locator('h1, .fl-tagline, .fl-lead, .fl-feature h3, .fl-section-label, .fl-intro :is(h2, p), .fl-spec :is(dt, dd), .fl-actions :is(a, button), .fl-appbar a, .fl-footer').evaluateAll((elements) => elements.filter((element) => Number(getComputedStyle(element).fontWeight) < 700).map((element) => element.textContent.trim()))).toEqual([]);
-    // 配布情報は、対応OS（Windows のみ）・バージョン・価格だけ
-    await expect(page.locator('.fl-spec dt')).toHaveText(['対応OS', 'バージョン', '価格']);
-    await expect(page.locator('.fl-spec dd')).toHaveText(['Windows', '未公開', '無料']);
-    // 画面の見本: 文字は使わず、ダウンロード・端末の起動と画面・ナビゲーションが自動で動く
-    const demo = page.locator('#dhDemo');
-    expect(await demo.evaluate((element) => element.textContent.trim())).toBe('');
-    await expect.poll(() => demo.evaluate((element) => element.dataset.screen), {timeout: 8000}).toBe('1');
-    await expect.poll(() => demo.evaluate((element) => element.dataset.stage), {timeout: 14000}).not.toBe('0');
-    await expect.poll(() => demo.evaluate((element) => element.dataset.rail), {timeout: 12000}).toBe('1');
-    // 見本を押すと止まる
-    await demo.click();
-    await expect(demo).toHaveAttribute('aria-label', /止めています/);
-    const snapshot = () => demo.evaluate((element) => `${element.dataset.stage}/${element.dataset.rail}/${element.dataset.screen}/${element.dataset.mirror}/${element.style.getPropertyValue('--dl')}/${[...element.querySelectorAll('.dh-card.is-device')].map((device) => device.dataset.run).join('')}`);
-    const paused = await snapshot();
-    await page.waitForTimeout(5500);
-    expect(await snapshot()).toBe(paused);
-    await expectNoHorizontalOverflow(page);
-    expect(await audit(page)).toEqual([]);
-    await page.getByRole('navigation', {name: 'ほかのページ'}).getByRole('link', {name: '配布アプリ'}).click();
-    await expect(page).toHaveURL(/\/ZeroIchiba-Appshelf\/$/);
-    await expect(page.locator('#store')).toBeVisible();
-  });
-}
-
-test('with reduced motion, the DroidHub window preview starts paused', async ({page}) => {
-  await page.emulateMedia({reducedMotion: 'reduce'});
-  await mockNetwork(page);
-  await ready(page, '/droidhub/');
-  await expect(page.locator('#dhDemo')).toHaveAttribute('aria-label', /止めています/);
-});
-
 test('the icons follow the theme of the F Launcher home screen', async ({page}) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await mockNetwork(page);
-  await ready(page, '/f-launcher/');
-  const phone = page.locator('#flPhone');
+  await ready(page, `${SHELF}#f-launcher`);
+  const phone = page.locator('[data-demo="phone"]');
   const icon = phone.locator('.fl-lower-grid > .fl-icon').first();
   const look = () => icon.evaluate((element) => [getComputedStyle(element).borderTopLeftRadius, getComputedStyle(element).backgroundColor]);
   const material = await look();
@@ -464,20 +379,38 @@ test('the icons follow the theme of the F Launcher home screen', async ({page}) 
   await expect.poll(async () => (await look())[0]).toBe('26%');
 });
 
-test('with reduced motion, the F Launcher home screen starts paused', async ({page}) => {
-  await page.emulateMedia({reducedMotion: 'reduce'});
+test('the F Launcher home screen customizes itself, and the pause button stops it', async ({page}) => {
   await mockNetwork(page);
-  await ready(page, '/f-launcher/');
-  await expect(page.locator('#flPhone')).toHaveAttribute('aria-label', /止めています/);
+  await ready(page, `${SHELF}#f-launcher`);
+  const phone = page.locator('[data-demo="phone"]');
+  const punch = await phone.locator('.fl-phone-punch').evaluate((element) => [element.offsetWidth, element.offsetHeight, getComputedStyle(element).borderTopLeftRadius]);
+  expect(punch[0]).toBe(punch[1]);
+  expect(punch[2]).toBe('50%');
+  // 壁紙・テーマ・テンプレートが、それぞれ自動でランダムに入れかわる
+  const state = (name) => phone.evaluate((element, key) => (key === 'template' ? element.querySelector('.fl-space').dataset.template : element.dataset[key]), name);
+  await expect.poll(() => state('template'), {timeout: 8000}).not.toBe('deck');
+  await expect.poll(() => state('style'), {timeout: 12000}).not.toBe('material');
+  await expect.poll(() => state('wall'), {timeout: 14000}).not.toBe('puffy');
+  await page.locator('#f-launcher').getByRole('button', {name: '見本を止める'}).click();
+  const snapshot = async () => [await state('template'), await state('style'), await state('wall'), await phone.evaluate((element) => [...element.querySelectorAll('.fl-lower-grid > *, .fl-dock > *')].map((item) => item.style.cssText).join())];
+  await page.waitForTimeout(500);
+  const still = await snapshot();
+  await page.waitForTimeout(5500);
+  expect(await snapshot()).toEqual(still);
 });
 
-test('the app pages lead back to the homepage the visitor came from', async ({page}) => {
+test('the DroidHub window runs by itself, and the pause button stops it', async ({page}) => {
   await mockNetwork(page);
-  for (const home of ['/g/', '/v/']) {
-    await ready(page, home);
-    for (const url of ['/f-launcher/', '/droidhub/']) {
-      await ready(page, url);
-      await expect(page.locator('.fl-footer a[data-home]')).toHaveAttribute('href', home);
-    }
-  }
+  await ready(page, `${SHELF}#droidhub`);
+  const demo = page.locator('[data-demo="window"]');
+  const state = (key) => demo.evaluate((element, name) => element.dataset[name], key);
+  // ダウンロードの進行・端末の画面・メニューの開閉が、自動で切り替わる
+  await expect.poll(() => state('screen'), {timeout: 8000}).toBe('1');
+  await expect.poll(() => state('stage'), {timeout: 14000}).not.toBe('0');
+  await expect.poll(() => state('rail'), {timeout: 12000}).toBe('1');
+  await page.locator('#droidhub').getByRole('button', {name: '見本を止める'}).click();
+  const snapshot = () => demo.evaluate((element) => JSON.stringify({...element.dataset}) + element.style.cssText);
+  const still = await snapshot();
+  await page.waitForTimeout(5500);
+  expect(await snapshot()).toBe(still);
 });

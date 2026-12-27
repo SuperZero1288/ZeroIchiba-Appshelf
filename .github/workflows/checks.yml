@@ -1,10 +1,10 @@
-name: 配布ページの表示とアクセシビリティを確認
+name: Appshelf の表示とアクセシビリティを確認
 
 on:
   pull_request:
   push:
     branches: [main]
-    paths: ['docs/**', '.github/workflows/checks.yml'] # 配布ファイルを足しただけのときは動かさない
+    paths: ['docs/**', '.github/workflows/checks.yml']
   schedule:
     - cron: '17 20 * * 0' # 共通デザインは本体のリポジトリにあるので、週1回（月曜の朝）も確認する
   workflow_dispatch:

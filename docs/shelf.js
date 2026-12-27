@@ -100,6 +100,7 @@
       if (app.demo.parentElement !== slot) slot.append(app.demo);
     });
     store.hidden = Boolean(id);
+    root.classList.remove('is-entering');
     if (id) root.dataset.app = id; else delete root.dataset.app;
     document.title = id ? `${byId(id).name} — Appshelf` : TITLE;
     $('.brand').setAttribute('aria-label', id ? 'Appshelf の一覧へ戻る' : 'Appshelf');
@@ -141,11 +142,12 @@
   let named = [];
   const unname = () => { named.forEach((element) => { element.style.viewTransitionName = ''; }); named = []; };
   const setName = (element, name) => { if (element) { element.style.viewTransitionName = name; named.push(element); } };
+  const nameSides = (card) => APPS.forEach((app) => { if (app.card !== card) setName(app.card, `shelf-side-${app.id}`); });
   const nameLink = (link) => {
     if (!link) return;
     setName($('.icon', link), 'shelf-icon');
     setName($('.name', link), 'shelf-name');
-    if (link.matches('.card')) setName(link, 'shelf-panel');
+    if (link.matches('.card')) { setName(link, 'shelf-panel'); nameSides(link); }
   };
   const namePage = (app, withPanel) => {
     setName($('.app-lead .icon', app.page), 'shelf-icon');
@@ -177,6 +179,7 @@
     if (after) nameLink(link); else namePage(before, withPanel);
     root.dataset.wave = after ? 'down' : 'up';
     root.style.setProperty('--wave-color', waveColor((after || before).card));
+    root.style.setProperty('--wave-panel', getComputedStyle((after || before).card).getPropertyValue('--t-card'));
     const transition = document.startViewTransition(() => {
       unname();
       update();
@@ -243,6 +246,7 @@
     steps.forEach((button) => { button.disabled = !slides[at + Number(button.dataset.step)]; });
   };
   fan.addEventListener('scroll', syncFan, {passive: true});
+  addEventListener('resize', syncFan); // 広い画面から狭くしたときも、真ん中のカードに合わせる
   steps.forEach((button) => button.addEventListener('click', () => {
     const next = slides[at + Number(button.dataset.step)];
     if (next) fan.scrollTo({left: middleOf(next), behavior: reduced.matches ? 'instant' : 'smooth'});
@@ -280,32 +284,10 @@
   });
   syncTheme();
 
-  /* ---------- F Launcher・DroidHub のページとのあいだ: アイコンと名前をつなぐ ---------- */
-  const KEYS = {'f-launcher': 'fl', droidhub: 'dh'};
-  const nameAcross = (app) => {
-    const place = current() ? app.page : app.card;
-    setName($('.icon', place), `${KEYS[app.id]}-icon`);
-    setName($(current() ? 'h1' : '.name', place), `${KEYS[app.id]}-name`);
-  };
-  $$('[data-site]').forEach((link) => link.addEventListener('click', () => {
-    const app = byId(current());
-    try { sessionStorage.setItem(`${KEYS[app.id]}-enter`, JSON.stringify({x: 0, y: 0, t: Date.now(), world: true})); } catch {}
-    moving?.skipTransition();
-    unname();
-    nameAcross(app);
-  }));
+  /* ---------- ほかのページとの行き来 ---------- */
   addEventListener('pageshow', (event) => { if (event.persisted) { unname(); syncDemos(); } });
-  addEventListener('pagereveal', (event) => {
-    if (!event.viewTransition) return;
-    root.classList.remove('is-dealing');
-    let from = '';
-    try { from = new URL(navigation.activation.from.url).pathname.split('/')[1]; } catch {}
-    const app = byId(from);
-    if (!app || !KEYS[from]) return;
-    unname();
-    nameAcross(app);
-    event.viewTransition.finished.finally(unname);
-  });
+  // ページがふわっと入れかわるときは、カードの登場は重ねない
+  addEventListener('pagereveal', (event) => { if (event.viewTransition) root.classList.remove('is-entering'); });
 
   /* ---------- はじめの表示 ---------- */
   const first = fromHash();
@@ -314,11 +296,7 @@
     show(first);
   } else {
     if (history.state?.top) scrollTo({top: history.state.top, behavior: 'instant'});
-    if (!reduced.matches && !scrollY) {
-      // 重ねた束から、扇に配る
-      root.classList.add('is-dealing');
-      setTimeout(() => root.classList.remove('is-dealing'), 1300);
-    }
+    if (!reduced.matches && !scrollY) root.classList.add('is-entering');
   }
   syncDemos();
 })();
