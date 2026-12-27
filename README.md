@@ -12,7 +12,7 @@
 | `docs/apps.js` | F Launcher・DroidHub の画面の見本の動き |
 | `docs/flauncher.css`・`docs/droidhub.css` | F Launcher・DroidHub の画面の見本の見た目 |
 | `docs/soniva.css`・`docs/mversexr.css` | Soniva・MverseXR の画面の見本の見た目（動きは `shelf.js`） |
-| `docs/icons/` | Appshelf のタブのアイコン（`appshelf.svg`。古いブラウザ用の `.ico` と、ホーム画面に追加したとき用の `-touch.png`）と、Soniva・MverseXR のアイコン |
+| `docs/icons/` | Appshelf のタブのアイコン（`appshelf.svg`。古いブラウザ用の `.ico` と、ホーム画面に追加したとき用の `-touch.png`）と、F Launcher・Soniva・MverseXR のアイコン |
 | `docs/404.html` | `/ZeroIchiba-Appshelf/` の中にないページを開いたときの表示（本体の 404 と同じ） |
 | `docs/tests/` | 自動テスト（Playwright） |
 
@@ -56,7 +56,9 @@ python3 -m http.server 8000 --directory .site   # http://127.0.0.1:8000/ZeroIchi
 2. `shelf.css` に、その名前の `[data-tone]` の色を足します。扇の枚数が変わったら `--n` と `/04` も直します。
 3. アプリのリポジトリに配布ページができたら、「配布ページは準備中」のボタン（`<button class="pill pill-main" type="button" disabled>`）を、そのページへのリンク（`<a class="pill pill-main" href="…">配布ページを見る</a>`）にし、バージョンを書きかえます。アドレスは、リポジトリ名と大文字・小文字までそろえます。今つながっているのは F Launcher（`/F-Launcher/`、[F-Launcher](https://github.com/SuperZero1288/F-Launcher) のリポジトリ）です。
 
-**Soniva と MverseXR のアイコン**（`docs/icons/`）は、スクリーンショットに写っていたものを SVG で描き直したものです。元の画像があれば、同じ場所に置いて `docs/index.html` の `src` を書きかえます。Soniva の説明は「YouTube Music の外部クライアント」だけにしてあり、あとで書き直します。
+**アプリのアイコン**（`docs/icons/`）は、F Launcher と Soniva はアプリの本物です。`f-launcher.png` は F-Launcher リポジトリの `docs/images/launcher.png` のコピー、`soniva.svg` は Soniva リポジトリの `ic_launcher_bg.xml`・`ic_launcher_fg.xml` を、画面に見える範囲（中央の 72）で SVG にしたものです。アプリの方で変えたら、ここも入れかえます。MverseXR はスクリーンショットから描き直したものなので、元の画像があれば差しかえます。
+
+Soniva にはまだ配布ページがないので、ボタンは GitHub の Releases へつないでいます。配布ページができたら「配布ページを見る」に変えます。Soniva の説明は「YouTube Music の外部クライアント」だけにしてあり、あとで書き直します。
 
 ## F Launcher の見本
 
