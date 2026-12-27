@@ -288,20 +288,21 @@ test('with reduced motion, apps open at once without the wave and the previews s
   expect(await page.evaluate(() => window.waves)).toBe(0);
 });
 
-test('the store starts light, remembers the dark theme, and leads back to the homepage the visitor came from', async ({page}) => {
+test('the store starts dark, remembers the light theme, and leads back to the homepage the visitor came from', async ({page}) => {
   await page.addInitScript(() => sessionStorage.setItem('zero-home', 'g'));
   await mockNetwork(page);
   await ready(page, SHELF);
-  expect(await surface(page)).toBe('rgb(244, 245, 245)');
-  await page.getByRole('button', {name: 'ダークモードにする'}).click();
-  await expect.poll(() => surface(page)).toBe('rgb(17, 19, 20)');
-  await page.reload();
   expect(await surface(page)).toBe('rgb(17, 19, 20)');
-  await expect(page.getByRole('button', {name: 'ライトモードにする'})).toBeVisible();
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#111314');
+  await page.getByRole('button', {name: 'ライトモードにする'}).click();
+  await expect.poll(() => surface(page)).toBe('rgb(244, 245, 245)');
+  await page.reload();
+  expect(await surface(page)).toBe('rgb(244, 245, 245)');
+  await expect(page.getByRole('button', {name: 'ダークモードにする'})).toBeVisible();
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f4f5f5');
   expect(await audit(page)).toEqual([]);
   await expect(page.locator('.bar a[data-home]')).toHaveAttribute('href', '/g/#content');
-  // アプリのページは、ダークでもそのアプリの色のまま
+  // アプリのページは、ライトでもそのアプリの色のまま
   await page.goto(`${SHELF}?d#soniva`);
   expect(await surface(page)).toBe(WORLDS.soniva.color);
 });
