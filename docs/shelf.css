@@ -216,6 +216,7 @@ html[data-app] .row:hover .get{background:var(--cta);color:var(--on-cta)}
 .pill:not(:disabled):active{scale:.96}
 .pill-main{background:var(--cta);color:var(--on-cta)}
 .pill-main:disabled{cursor:default}
+@media(hover:hover){a.pill-main:hover{background:color-mix(in srgb,var(--cta) 86%,var(--on-cta))}}
 .facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;margin-top:36px}
 .facts div{padding:2px 24px;border-left:1px solid var(--line)}
 .facts div:first-child{padding-left:0;border:0}

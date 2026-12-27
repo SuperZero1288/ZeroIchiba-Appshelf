@@ -54,7 +54,7 @@ python3 -m http.server 8000 --directory .site   # http://127.0.0.1:8000/ZeroIchi
 
 1. 扇のカード（`.fan` の `li`）、一覧の行（`.all .rows` の `li`）、アプリのページ（`<article class="app">`）、ほかのアプリの「ほかのアプリ」の行を足します。`id`・`href="#…"`・`data-tone` は同じ名前にします。
 2. `shelf.css` に、その名前の `[data-tone]` の色を足します。扇の枚数が変わったら `--n` と `/04` も直します。
-3. アプリのリポジトリに配布ページができたら、「配布ページは準備中」のボタン（`<button class="pill pill-main" type="button" disabled>`）を、そのページへのリンク（`<a class="pill pill-main" href="…">配布ページを見る</a>`）にし、バージョンを書きかえます。
+3. アプリのリポジトリに配布ページができたら、「配布ページは準備中」のボタン（`<button class="pill pill-main" type="button" disabled>`）を、そのページへのリンク（`<a class="pill pill-main" href="…">配布ページを見る</a>`）にし、バージョンを書きかえます。アドレスは、リポジトリ名と大文字・小文字までそろえます。今つながっているのは F Launcher（`/F-Launcher/`、[F-Launcher](https://github.com/SuperZero1288/F-Launcher) のリポジトリ）です。
 
 **Soniva と MverseXR のアイコン**（`docs/icons/`）は、スクリーンショットに写っていたものを SVG で描き直したものです。元の画像があれば、同じ場所に置いて `docs/index.html` の `src` を書きかえます。Soniva の説明は「YouTube Music の外部クライアント」だけにしてあり、あとで書き直します。
 
