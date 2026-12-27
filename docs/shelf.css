@@ -18,7 +18,6 @@
 --focus:#16191a;
 --shadow:0 1px 2px rgb(18 26 30 / .05),0 18px 40px -16px rgb(18 26 30 / .16);
 --sans:'Geist','Zen Kaku Gothic New',system-ui,sans-serif;
---dots:'Doto','Geist Mono',ui-monospace,monospace;
 /* ばね（小さく1回だけ行きすぎる・ほとんど行きすぎない） */
 --spring:linear(0,.077,.254,.463,.662,.826,.947,1.025,1.068,1.083,1.08,1.067,1.05,1.033,1.018,1.007,.999,.995,.993,.993,.994,.995,.997,.998,.999,1);
 --settle:linear(0,.057,.187,.343,.498,.635,.748,.837,.902,.949,.979,.998,1.009,1.014,1.015,1.014,1.012,1.01,1.008,1.005,1.004,1.002,1.001,1);
@@ -158,7 +157,7 @@ html.is-entering .fan .card{animation:cardUp .6s var(--settle) calc(var(--i) * 6
 .fan-tools{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:4px;margin-top:-26px}
 .fan-tools .round{background:var(--card);box-shadow:var(--shadow)}
 .fan-tools .round:disabled{opacity:.4;cursor:default;box-shadow:none}
-.count{min-width:88px;font:900 24px/1 var(--dots);text-align:center;letter-spacing:.02em}
+.count{min-width:72px;font-size:18px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums;text-align:center}
 .count small{color:var(--ink-2);font-size:inherit}
 @media(min-width:760px){
 .fan-tools{margin-top:-44px}
