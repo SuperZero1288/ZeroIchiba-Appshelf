@@ -273,15 +273,17 @@ test('the previews move by themselves and one button stops them everywhere', asy
   const soniva = page.locator('[data-demo="soniva"]');
   const mverse = page.locator('[data-demo="mversexr"]');
   const song = () => soniva.locator('.sn-progress i').evaluate((bar) => getComputedStyle(bar).scale);
-  await expect.poll(() => phone.evaluate((element) => element.querySelector('.fl-space').dataset.template), {timeout: 8000}).not.toBe('deck');
-  // Soniva: 曲が終わると次の曲へ進み、色も変わる。MverseXR: ヘッドセットから順につながる
+  // はじめの曲の色は、開いてすぐに読む（ほかの見本を待つあいだに、曲が変わることがある）
   const color = () => soniva.evaluate((stage) => getComputedStyle(stage).getPropertyValue('--c1'));
   const first = await color();
+  await expect.poll(() => phone.evaluate((element) => element.querySelector('.fl-space').dataset.template), {timeout: 8000}).not.toBe('deck');
+  // Soniva: 曲が終わると次の曲へ進み、色も変わる。MverseXR: ヘッドセットから順につながる
   await expect(soniva).not.toHaveAttribute('data-track', '0', {timeout: 9000});
   await expect.poll(color).not.toBe(first);
   await expect(mverse).not.toHaveAttribute('data-step', '0', {timeout: 6000});
   await page.locator('.fan-tools').getByRole('button', {name: '見本を止める'}).click();
   const state = async () => [await song(), await soniva.getAttribute('data-tab'), await mverse.getAttribute('data-step')];
+  await page.waitForTimeout(200); // アニメーションは、次のコマで止まる
   const still = await state();
   await page.waitForTimeout(2000);
   expect(await state()).toEqual(still);
