@@ -43,8 +43,8 @@ async function expectNoHorizontalOverflow(page) {
 const SHELF = '/ZeroIchiba-Appshelf/';
 const WORLDS = {
   'f-launcher': {name: 'F Launcher', color: 'rgb(0, 0, 0)', facts: ['Android 4.4〜17', '無料', 'ベータ版'], site: '/F-Launcher/'},
-  droidhub: {name: 'DroidHub', color: 'rgb(15, 21, 19)', facts: ['Windows', '無料', '未公開']},
-  soniva: {name: 'Soniva', color: 'rgb(21, 18, 26)', facts: ['Android 4.0 以降', '無料', 'ベータ版'], site: 'https://github.com/SuperZero1288/Soniva/releases', link: 'GitHub から入手'},
+  droidhub: {name: 'DroidHub', color: 'rgb(15, 21, 19)', facts: ['Windows', '無料', '未公開'], site: '/DroidHub/'},
+  soniva: {name: 'Soniva', color: 'rgb(21, 18, 26)', facts: ['Android 4.0 以降', '無料', 'ベータ版'], site: '/Soniva/'},
   mversexr: {name: 'MverseXR', color: 'rgb(13, 13, 13)', facts: ['Windows 11', '無料', '未公開']},
 };
 const surface = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -97,8 +97,8 @@ for (const [id, app] of Object.entries(WORLDS)) {
     await expect(view.locator('h1')).toBeFocused();
     await expect(view.locator('.facts dt')).toHaveText(['対応OS', '価格', 'バージョン']);
     await expect(view.locator('.facts dd')).toHaveText(app.facts);
-    // Appshelf はカタログ: ダウンロードは置かず、アプリのリポジトリの配布ページへ案内する。まだないときは GitHub の Releases へ。未公開のアプリのボタンは押せない
-    if (app.site) await expect(view.getByRole('link', {name: app.link ?? '配布ページを見る'})).toHaveAttribute('href', app.site);
+    // Appshelf はカタログ: ダウンロードは置かず、アプリのリポジトリの配布ページへ案内する。できるまでボタンは押せない
+    if (app.site) await expect(view.getByRole('link', {name: '配布ページを見る'})).toHaveAttribute('href', app.site);
     else await expect(view.getByRole('button', {name: '配布ページは準備中'})).toBeDisabled();
     await expect(view.getByText('ダウンロード')).toHaveCount(0);
     // 見本は、カードからこのページへ移っている

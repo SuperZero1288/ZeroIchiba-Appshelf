@@ -58,7 +58,7 @@ python3 -m http.server 8000 --directory .site   # http://127.0.0.1:8000/ZeroIchi
 
 **アプリのアイコン**（`docs/icons/`）は、F Launcher と Soniva はアプリの本物です。`f-launcher.png` は F-Launcher リポジトリの `docs/images/launcher.png` のコピー、`soniva.svg` は Soniva リポジトリの `ic_launcher_bg.xml`・`ic_launcher_fg.xml` を、画面に見える範囲（中央の 72）で SVG にしたものです。アプリの方で変えたら、ここも入れかえます。MverseXR はスクリーンショットから描き直したものなので、元の画像があれば差しかえます。
 
-Soniva にはまだ配布ページがないので、ボタンは GitHub の Releases へつないでいます。配布ページができたら「配布ページを見る」に変えます。Soniva の説明は「YouTube Music の外部クライアント」だけにしてあり、あとで書き直します。
+Soniva の説明は「YouTube Music の外部クライアント」だけにしてあり、あとで書き直します。
 
 ## F Launcher の見本
 
